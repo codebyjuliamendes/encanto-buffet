@@ -228,9 +228,20 @@ export function SimulatorSection({
                 <span>Louça, toalha, reposição, desmontagem</span>
                 <strong>incluso</strong>
               </div>
-              <button type="button" className="mobile-pdf-link" onClick={onPrintPdf}>
-                Baixar orçamento em PDF
-              </button>
+              <div className="mobile-breakdown-card__actions">
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-secondary btn-full"
+                  style={{ padding: '12px 18px', fontSize: '14px' }}
+                >
+                  Enviar orçamento no WhatsApp
+                </a>
+                <button type="button" className="mobile-pdf-link" onClick={onPrintPdf}>
+                  Baixar orçamento em PDF
+                </button>
+              </div>
             </div>
           </div>
 
@@ -284,9 +295,11 @@ export function SimulatorSection({
               Baixar orçamento em PDF
             </button>
 
-            <a href={whatsappUrl} target="_blank" rel="noreferrer" className="summary-whatsapp">
-              Prefere falar com alguém? WhatsApp {BRAND_CONFIG.whatsappDisplay}
+            <a href={whatsappUrl} target="_blank" rel="noreferrer" className="btn btn-whatsapp btn-full">
+              Enviar orçamento no WhatsApp
             </a>
+
+            <p className="summary-whatsapp">WhatsApp {BRAND_CONFIG.whatsappDisplay}</p>
           </aside>
         </div>
       </div>

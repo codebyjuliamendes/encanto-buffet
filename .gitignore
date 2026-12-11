@@ -6,3 +6,4 @@ dist-worker
 .env
 .env.*
 *.log
+tsconfig.tsbuildinfo

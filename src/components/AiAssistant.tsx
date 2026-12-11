@@ -1,5 +1,5 @@
 import { FormEvent, useMemo, useRef, useState } from 'react';
-import { SimulationState, formatBRL } from '../data/encanto';
+import { BRAND_CONFIG, SimulationState, formatBRL } from '../data/encanto';
 import {
   AiComputedQuote,
   AiSuggestion,
@@ -168,6 +168,16 @@ export function AiAssistant({
                     >
                       Aplicar no simulador
                     </button>
+                    <a
+                      href={`https://wa.me/${BRAND_CONFIG.whatsappDigits}?text=${encodeURIComponent(
+                        `Olá! Calculei com a IA do site:\n• Cardápio: ${msg.computedQuote.menuName} (${msg.computedQuote.durationHours}h)\n• Convidados: ${msg.computedQuote.requestedGuests}\n• Local: ${msg.computedQuote.locationName}\n• Total estimado: ${formatBRL(msg.computedQuote.total)} (sinal 30%: ${formatBRL(msg.computedQuote.depositAmount)})`
+                      )}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn btn-secondary btn-full ai-quote-card__btn"
+                    >
+                      Chamar no WhatsApp com esse cálculo
+                    </a>
                   </div>
                 )}
               </div>

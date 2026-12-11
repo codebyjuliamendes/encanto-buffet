@@ -116,6 +116,17 @@ a {
   background-color: rgba(243, 238, 228, 0.1);
 }
 
+.btn-whatsapp {
+  background-color: rgba(194, 170, 124, 0.12);
+  color: var(--champanhe);
+  border-color: var(--champanhe);
+}
+
+.btn-whatsapp:hover {
+  background-color: var(--champanhe);
+  color: var(--tinta);
+}
+
 .btn-full {
   width: 100%;
 }
@@ -850,6 +861,8 @@ a {
   padding: 0 40px 0 20px;
   font-size: 17px;
   color: var(--tinta);
+  -webkit-appearance: none;
+  -moz-appearance: none;
   appearance: none;
   cursor: pointer;
 }
@@ -2039,4 +2052,11 @@ a {
     bottom: 162px;
     max-height: calc(100vh - 190px);
   }
+}
+
+.mobile-breakdown-card__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
 }
