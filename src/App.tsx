@@ -16,6 +16,7 @@ import { AiSuggestion, fetchBootstrapData } from './services/api';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { HowItWorks } from './components/HowItWorks';
+import { GallerySection } from './components/GallerySection';
 import { MenusSection } from './components/MenusSection';
 import { SimulatorSection } from './components/SimulatorSection';
 import { MobileStickyBar } from './components/MobileStickyBar';
@@ -123,6 +124,8 @@ export function App() {
 
         <HowItWorks />
 
+        <GallerySection />
+
         <MenusSection
           menus={menus}
           selectedMenuId={simulation.menuId}
@@ -154,7 +157,11 @@ export function App() {
         <FinalCtaAndFooter onSimulateClick={() => scrollToSection('simulador')} />
       </main>
 
-      <MobileStickyBar quote={quote} onReserve={() => setIsReservationOpen(true)} />
+      <MobileStickyBar
+        quote={quote}
+        onReserve={() => setIsReservationOpen(true)}
+        onOpenAiAssistant={() => setIsAiOpen(true)}
+      />
 
       <AiAssistant
         isOpen={isAiOpen}

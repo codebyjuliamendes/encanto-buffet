@@ -362,10 +362,16 @@ export const INCLUDED_ITEMS = [
   'Deslocamento em São Luís',
 ];
 
+export const NEGOTIABLE_ITEMS = [
+  'Bebidas (o coffee break já inclui bebidas próprias)',
+  'Sobremesas (o coffee break já inclui doces próprios)',
+  'Hora extra de serviço',
+  'Decoração personalizada',
+  'Troca de até 2 itens da mesma categoria',
+];
+
 export const NOT_INCLUDED_ITEMS = [
   'Bebida alcoólica',
-  'Bebidas e sobremesa fora do coffee break (a combinar)',
-  'Decoração e hora extra (a combinar)',
   'Mesas e cadeiras para convidados',
   'Deslocamento fora de São Luís (calculado no simulador)',
 ];

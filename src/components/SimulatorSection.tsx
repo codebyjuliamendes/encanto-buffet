@@ -11,6 +11,7 @@ import {
   formatDayMonth,
 } from '../data/encanto';
 import { DatePickerField } from './DatePickerField';
+import { LocationPickerField } from './LocationPickerField';
 
 interface SimulatorSectionProps {
   menus: MenuPackage[];
@@ -46,7 +47,7 @@ export function SimulatorSection({
   onOpenAiAssistant,
 }: SimulatorSectionProps) {
   const whatsappUrl = `https://wa.me/${BRAND_CONFIG.whatsappDigits}?text=${encodeURIComponent(
-    `Olá! Simulei no site o cardápio ${quote.menu.name} para ${quote.requestedGuests} convidados em ${quote.location.name} (${formatDayMonth(state.date)}), total estimado ${formatBRL(quote.total)}.`
+    `Olá! Simulei no site o cardápio ${quote.menu.name} (${quote.menu.durationHours}h) para ${quote.requestedGuests} convidados em ${quote.location.name} (${formatDayMonth(state.date)}), total estimado ${formatBRL(quote.total)}.`
   )}`;
 
   const handleGuestInput = (raw: string) => {
@@ -81,7 +82,9 @@ export function SimulatorSection({
           <div className="simulator-form" data-node-id="18:86">
             {/* 1. Cardápio */}
             <div className="sim-group" data-node-id="18:101">
-              <span className="sim-label">1. Cardápio</span>
+              <span className="sim-label">
+                <span className="sim-label__num">01</span> Cardápio
+              </span>
               <div className="chips-wrap" role="radiogroup" aria-label="Escolha o cardápio">
                 {menus.map((menu) => {
                   const selected = state.menuId === menu.id;
@@ -104,7 +107,7 @@ export function SimulatorSection({
             {/* 2. Convidados */}
             <div className="sim-group" data-node-id="18:111">
               <label htmlFor="guest-count-input" className="sim-label">
-                2. Convidados
+                <span className="sim-label__num">02</span> Convidados
               </label>
               <div className="guest-counter" data-node-id="18:102">
                 <button
@@ -148,7 +151,9 @@ export function SimulatorSection({
 
             {/* 3. Data do evento */}
             <div className="sim-group" data-node-id="18:121">
-              <span className="sim-label">3. Data do evento</span>
+              <span className="sim-label">
+                <span className="sim-label__num">03</span> Data do evento
+              </span>
               <DatePickerField
                 value={state.date}
                 blockedDates={blockedDates}
@@ -163,25 +168,13 @@ export function SimulatorSection({
             {/* 4. Local */}
             <div className="sim-group" data-node-id="18:127">
               <label htmlFor="location-select" className="sim-label">
-                4. Local
+                <span className="sim-label__num">04</span> Local
               </label>
-              <div className="select-wrap">
-                <select
-                  id="location-select"
-                  className="field-select"
-                  value={state.locationId}
-                  onChange={(e) => onChangeLocation(e.target.value)}
-                >
-                  {locations.map((loc) => (
-                    <option key={loc.id} value={loc.id}>
-                      {loc.name}
-                    </option>
-                  ))}
-                </select>
-                <span className="select-wrap__caret" aria-hidden="true">
-                  ▾
-                </span>
-              </div>
+              <LocationPickerField
+                value={state.locationId}
+                locations={locations}
+                onChange={onChangeLocation}
+              />
               <p className="sim-helper">
                 {quote.displacementFee === 0
                   ? 'São Luís não paga deslocamento.'
@@ -191,7 +184,9 @@ export function SimulatorSection({
 
             {/* 5. Tipo de evento */}
             <div className="sim-group" data-node-id="18:138">
-              <span className="sim-label">5. Tipo de evento (opcional)</span>
+              <span className="sim-label">
+                <span className="sim-label__num">05</span> Tipo de evento (opcional)
+              </span>
               <div className="chips-wrap">
                 {EVENT_TYPES.map((type) => {
                   const selected = state.eventType === type;
@@ -295,7 +290,12 @@ export function SimulatorSection({
               Baixar orçamento em PDF
             </button>
 
-            <a href={whatsappUrl} target="_blank" rel="noreferrer" className="btn btn-whatsapp btn-full">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-whatsapp btn-full"
+            >
               Enviar orçamento no WhatsApp
             </a>
 

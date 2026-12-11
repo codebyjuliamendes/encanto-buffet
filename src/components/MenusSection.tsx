@@ -35,9 +35,13 @@ export function MenusSection({
                 key={menu.id}
                 className={`package-card ${isSelected ? 'is-selected' : ''}`}
               >
-                <p className="package-card__tag">
-                  {menu.tag} · {menu.durationHours}H
-                </p>
+                <div className="package-card__top-row">
+                  <p className="package-card__tag">{menu.tag}</p>
+                  <div className="package-card__pills">
+                    <span className="duration-pill">{menu.durationHours}h</span>
+                    {isSelected && <span className="selected-pill">Selecionado</span>}
+                  </div>
+                </div>
 
                 <button
                   type="button"
@@ -77,10 +81,10 @@ export function MenusSection({
                 <div className="package-card__actions">
                   <button
                     type="button"
-                    className="btn btn-secondary btn-full"
+                    className={`btn btn-full ${isSelected ? 'btn-primary' : 'btn-secondary'}`}
                     onClick={() => onSelectMenu(menu.id)}
                   >
-                    Escolher e simular
+                    {isSelected ? 'Simular este cardápio' : 'Escolher e simular'}
                   </button>
                   <button
                     type="button"

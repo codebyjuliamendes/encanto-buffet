@@ -12,13 +12,28 @@ export function FinalCtaAndFooter({ onSimulateClick }: FinalCtaProps) {
     <>
       <section className="final-cta-section" data-node-id="18:217">
         <div className="section-inner final-cta-inner">
+          <div className="final-cta__ornament" aria-hidden="true">
+            <span />
+            <em>✦</em>
+            <span />
+          </div>
           <h2 className="final-cta__title">Sua data pode estar livre agora.</h2>
           <p className="final-cta__subtitle">
-            Leva 2 minutos. Você só fala com a gente se quiser.
+            Leva 2 minutos. Você calcula na hora e só fala com a gente se quiser.
           </p>
-          <button type="button" className="btn btn-primary" onClick={onSimulateClick}>
-            Simular orçamento
-          </button>
+          <div className="final-cta__actions">
+            <button type="button" className="btn btn-primary" onClick={onSimulateClick}>
+              Simular orçamento
+            </button>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-light"
+            >
+              Falar no WhatsApp
+            </a>
+          </div>
         </div>
       </section>
 
