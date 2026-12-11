@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { LocationOption, formatBRL } from '../data/encanto';
+import { LocationOption } from '../data/encanto';
 
 interface LocationPickerFieldProps {
   value: string;
@@ -53,11 +53,7 @@ export function LocationPickerField({
       </button>
 
       {isOpen && (
-        <ul
-          className="location-popover"
-          role="listbox"
-          aria-label="Cidades atendidas"
-        >
+        <ul className="location-popover" role="listbox" aria-label="Cidades atendidas">
           {locations.map((loc) => {
             const active = loc.id === value;
             return (
@@ -74,7 +70,7 @@ export function LocationPickerField({
                 >
                   <span>{loc.name}</span>
                   <span className="location-option__fee">
-                    {loc.fee === 0 ? 'incluso' : `+ ${formatBRL(loc.fee)}`}
+                    {loc.fee === 0 ? 'incluso' : 'a combinar'}
                   </span>
                 </button>
               </li>

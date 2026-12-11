@@ -1,14 +1,18 @@
 import { useEffect } from 'react';
-import { MenuPackage, formatBRL } from '../data/encanto';
+import { MenuPackage, buildMenuWhatsAppUrl } from '../data/encanto';
 import { BrandLogo } from './BrandLogo';
 
 interface MenuDetailModalProps {
   menu: MenuPackage | null;
   onClose: () => void;
-  onSelectAndSimulate: (menu: MenuPackage) => void;
+  onSelectAndConfigure: (menu: MenuPackage) => void;
 }
 
-export function MenuDetailModal({ menu, onClose, onSelectAndSimulate }: MenuDetailModalProps) {
+export function MenuDetailModal({
+  menu,
+  onClose,
+  onSelectAndConfigure,
+}: MenuDetailModalProps) {
   useEffect(() => {
     if (!menu) return;
     const handleEsc = (event: KeyboardEvent) => {
@@ -19,6 +23,8 @@ export function MenuDetailModal({ menu, onClose, onSelectAndSimulate }: MenuDeta
   }, [menu, onClose]);
 
   if (!menu) return null;
+
+  const whatsappHref = buildMenuWhatsAppUrl(menu);
 
   return (
     <div
@@ -69,23 +75,31 @@ export function MenuDetailModal({ menu, onClose, onSelectAndSimulate }: MenuDeta
 
           <div className="menu-sheet-footer">
             <div>
-              <p className="package-card__price-row">
-                <span className="package-card__price">{formatBRL(menu.pricePerPerson)}</span>
-                <span className="package-card__per-person">por pessoa</span>
-              </p>
               <p className="sim-helper">
                 Mínimo de {menu.minGuests} pessoas · Louça sempre inclusa, toalha, descartáveis,
-                reposição e desmontagem. Orçamento válido por 30 dias.
+                reposição e desmontagem. Valores sob consulta no WhatsApp.
               </p>
             </div>
 
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => onSelectAndSimulate(menu)}
-            >
-              Escolher e simular
-            </button>
+            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', width: '100%' }}>
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-primary"
+                style={{ flex: '1 1 220px' }}
+              >
+                Tenho interesse · WhatsApp
+              </a>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                style={{ flex: '1 1 180px' }}
+                onClick={() => onSelectAndConfigure(menu)}
+              >
+                Personalizar pedido
+              </button>
+            </div>
           </div>
         </div>
       </div>

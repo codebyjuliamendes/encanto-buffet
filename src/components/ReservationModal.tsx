@@ -1,9 +1,9 @@
 import { FormEvent, useEffect, useState } from 'react';
 import {
   BRAND_CONFIG,
-  QuoteBreakdown,
+  LocationOption,
+  MenuPackage,
   SimulationState,
-  formatBRL,
   formatFullDate,
 } from '../data/encanto';
 import { createReservation } from '../services/api';
@@ -11,7 +11,8 @@ import { createReservation } from '../services/api';
 interface ReservationModalProps {
   isOpen: boolean;
   state: SimulationState;
-  quote: QuoteBreakdown;
+  menu: MenuPackage;
+  location: LocationOption;
   blockedDates: Set<string>;
   onClose: () => void;
   onPrintPdf: () => void;
@@ -37,7 +38,8 @@ const INITIAL_FORM: ReservationFormData = {
 export function ReservationModal({
   isOpen,
   state,
-  quote,
+  menu,
+  location,
   blockedDates,
   onClose,
   onPrintPdf,
@@ -101,7 +103,7 @@ export function ReservationModal({
       });
       onReservationSuccess(state.date);
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Erro ao registrar reserva.');
+      setSubmitError(err instanceof Error ? err.message : 'Erro ao registrar pedido.');
     } finally {
       setSubmitting(false);
     }
@@ -127,20 +129,20 @@ export function ReservationModal({
       <div className="modal-panel">
         <div className="modal-header-band">
           <div>
-            <p className="eyebrow eyebrow--light">PEDIDO DE RESERVA</p>
+            <p className="eyebrow eyebrow--light">PRÉ-RESERVA DE DATA</p>
             <h3
               id="reservation-modal-title"
               style={{
                 fontFamily: 'var(--font-serif)',
                 fontStyle: 'italic',
                 fontWeight: 500,
-                fontSize: '34px',
+                fontSize: '32px',
                 color: 'var(--marfim)',
                 lineHeight: 1.05,
                 marginTop: '4px',
               }}
             >
-              {confirmation ? 'Pedido registrado' : 'Confirmar dados do evento'}
+              {confirmation ? 'Pedido registrado' : 'Confirmar interesse no evento'}
             </h3>
           </div>
           <button
@@ -157,33 +159,32 @@ export function ReservationModal({
           <div className="reservation-summary-strip">
             <div className="reservation-summary-strip__top">
               <strong>
-                {quote.menu.name} · {quote.requestedGuests} convidados
+                {menu.name} ({menu.durationHours}h) · {state.guests} convidados
               </strong>
-              <span className="reservation-summary-strip__total">{formatBRL(quote.total)}</span>
+              <span style={{ color: 'var(--bronze)', fontWeight: 600 }}>Sob consulta</span>
             </div>
             <span>
-              {formatFullDate(state.date)} · {quote.location.name}
+              {formatFullDate(state.date)} · {location.name}
               {state.eventType ? ` · ${state.eventType}` : ''}
             </span>
             <span className="sim-helper">
-              Sinal de {BRAND_CONFIG.depositPercent}% ({formatBRL(quote.depositAmount)}) para
-              garantir a data · orçamento válido por {BRAND_CONFIG.quoteValidityDays} dias.
+              Louça sempre inclusa · Orçamento válido por {BRAND_CONFIG.quoteValidityDays} dias após
+              envio pelo WhatsApp.
             </span>
           </div>
 
           {occupied && !confirmation && (
             <p className="form-error">
               Atenção: a data selecionada consta como ocupada no calendário. Você ainda pode enviar
-              para verificar encaixe ou escolher outro dia no simulador.
+              para verificar encaixe ou escolher outro dia.
             </p>
           )}
 
           {confirmation ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <p style={{ fontSize: '16px', lineHeight: 1.6 }}>
-                Protocolo <strong>{confirmation.protocolCode}</strong> salvo no sistema. Confirmamos
-                a disponibilidade da data em até 24h e enviamos o contrato e o Pix do sinal pelo
-                contato informado.
+                Protocolo <strong>{confirmation.protocolCode}</strong> registrado. Clique abaixo para
+                abrir o WhatsApp já com seu pedido preenchido e receber o orçamento completo.
               </p>
 
               <a
@@ -192,11 +193,11 @@ export function ReservationModal({
                 rel="noreferrer"
                 className="btn btn-primary btn-full"
               >
-                Enviar resumo no WhatsApp agora
+                Enviar pedido no WhatsApp agora
               </a>
 
               <button type="button" className="btn btn-secondary btn-full" onClick={onPrintPdf}>
-                Baixar orçamento em PDF
+                Baixar resumo em PDF
               </button>
             </div>
           ) : (
@@ -273,10 +274,10 @@ export function ReservationModal({
 
               <div style={{ marginTop: '20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <button type="submit" className="btn btn-primary btn-full" disabled={submitting}>
-                  {submitting ? 'Registrando pedido...' : 'Enviar pedido de reserva'}
+                  {submitting ? 'Registrando pedido...' : 'Registrar pré-reserva e ir para WhatsApp'}
                 </button>
                 <p className="sim-helper" style={{ textAlign: 'center' }}>
-                  Sem cobrança imediata. O sinal só é pago após confirmação da data.
+                  Sem cobrança imediata. Valores confirmados diretamente no atendimento.
                 </p>
               </div>
             </form>

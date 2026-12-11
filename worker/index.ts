@@ -104,46 +104,32 @@ function generateProtocolCode(isoDate: string): string {
   return `ENC-${compactDate}-${suffix}`;
 }
 
-function computeQuote(
-  menu: DbMenuRow,
-  location: DbLocationRow,
-  requestedGuestsInput: number
-) {
-  const requestedGuests = Math.max(1, Math.min(1000, Math.round(requestedGuestsInput)));
-  const billableGuests = Math.max(requestedGuests, menu.min_guests);
-  const isBelowMinimum = requestedGuests < menu.min_guests;
-  const menuSubtotal = billableGuests * menu.price_per_person;
-  const displacementFee = location.fee;
-  const total = menuSubtotal + displacementFee;
-  const perGuest = Number((total / requestedGuests).toFixed(2));
-  const depositAmount = Math.round(total * 0.3);
-
-  return {
-    menuId: menu.id,
-    menuName: menu.name,
-    pricePerPerson: menu.price_per_person,
-    minGuests: menu.min_guests,
-    durationHours: menu.duration_hours,
-    locationId: location.id,
-    locationName: location.name,
-    requestedGuests,
-    billableGuests,
-    isBelowMinimum,
-    menuSubtotal,
-    displacementFee,
-    total,
-    perGuest,
-    depositAmount,
-  };
+function formatFullDateServer(isoDate: string): string {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const date = new Date(y, (m || 1) - 1, d || 1);
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = new Intl.DateTimeFormat('pt-BR', { month: 'long' }).format(date);
+  return `${day} de ${month} de ${date.getFullYear()}`;
 }
 
-function formatBRLServer(value: number): string {
-  return new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(value);
+function buildWhatsAppOrderUrl(
+  menu: DbMenuRow,
+  location: DbLocationRow,
+  guests: number,
+  date?: string,
+  eventType?: string | null,
+  protocolCode?: string
+): string {
+  const lines = [
+    `Olá! Tenho interesse no cardápio ${menu.name} (${menu.duration_hours}h) do Encanto Buffet:`,
+    `• Convidados: ${guests}${guests < menu.min_guests ? ` (mínimo do cardápio: ${menu.min_guests} pessoas)` : ''}`,
+    `• Local: ${location.name}`,
+  ];
+  if (date) lines.push(`• Data: ${formatFullDateServer(date)}`);
+  if (eventType) lines.push(`• Tipo de evento: ${eventType}`);
+  if (protocolCode) lines.push(`• Protocolo de pré-reserva: ${protocolCode}`);
+  lines.push('Gostaria de consultar os valores e confirmar disponibilidade!');
+  return `https://wa.me/${WHATSAPP_DIGITS}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 
 function parseJsonFromAi(rawText: string): { reply: string; suggestion?: AiSuggestion } | null {
@@ -190,12 +176,17 @@ function deterministicFallback(
   const guestsMatch = lower.match(/(\d{2,3})\s*(pessoas|convidados|pax|gente)?/);
   const parsedGuests = guestsMatch ? Number(guestsMatch[1]) : undefined;
 
-  let matchedMenu = menus.find((m) => lower.includes(m.name.toLowerCase()) || lower.includes(m.id));
+  let matchedMenu = menus.find(
+    (m) => lower.includes(m.name.toLowerCase()) || lower.includes(m.id)
+  );
   if (!matchedMenu) {
-    if (lower.includes('café') || lower.includes('cafe') || lower.includes('manhã') || lower.includes('tarde')) {
+    if (
+      lower.includes('café') ||
+      lower.includes('cafe') ||
+      lower.includes('manhã') ||
+      lower.includes('tarde')
+    ) {
       matchedMenu = menus.find((m) => m.id === 'coffee-break');
-    } else if (lower.includes('coquetel') || lower.includes('em pé')) {
-      matchedMenu = menus.find((m) => m.id === 'coquetel');
     } else if (lower.includes('massa')) {
       matchedMenu = menus.find((m) => m.id === 'massas');
     } else if (lower.includes('feijoada')) {
@@ -208,7 +199,10 @@ function deterministicFallback(
   }
 
   let matchedLoc = locations.find((l) => lower.includes(l.name.toLowerCase()));
-  if (!matchedLoc && (lower.includes('são luís') || lower.includes('sao luis') || lower.includes('slz'))) {
+  if (
+    !matchedLoc &&
+    (lower.includes('são luís') || lower.includes('sao luis') || lower.includes('slz'))
+  ) {
     matchedLoc = locations.find((l) => l.id === 'sao-luis');
   }
   if (!matchedLoc && lower.includes('ribamar')) {
@@ -232,30 +226,37 @@ function deterministicFallback(
     locations[0];
   const finalGuests = parsedGuests ?? currentState?.guests ?? Math.max(finalMenu.min_guests, 50);
 
-  const quote = computeQuote(finalMenu, finalLoc, finalGuests);
-
-  if (lower.includes('sábado') || lower.includes('sabado') || lower.includes('data') || lower.includes('livre')) {
-    const blockedList = blockedDates.map((b) => b.event_date).slice(0, 6).join(', ');
+  if (
+    lower.includes('sábado') ||
+    lower.includes('sabado') ||
+    lower.includes('data') ||
+    lower.includes('livre')
+  ) {
+    const blockedList = blockedDates
+      .map((b) => b.event_date)
+      .slice(0, 6)
+      .join(', ');
     return {
-      reply: `Temos agenda aberta! As próximas datas já ocupadas incluem ${blockedList || 'nenhuma no momento'}. Para ${quote.menuName} (${quote.requestedGuests} pessoas em ${quote.locationName}), o total estimado é ${formatBRLServer(quote.total)} com louça sempre inclusa.`,
+      reply: `Temos agenda aberta! As datas já ocupadas no momento incluem ${blockedList || 'nenhuma'}. Para ${finalMenu.name} (${finalGuests} convidados em ${finalLoc.name}, ${finalMenu.duration_hours}h de serviço), a louça já está inclusa e você pode enviar seu pedido direto no WhatsApp abaixo.`,
       suggestion: {
-        menuId: quote.menuId,
-        guests: quote.requestedGuests,
-        locationId: quote.locationId,
+        menuId: finalMenu.id,
+        guests: finalGuests,
+        locationId: finalLoc.id,
       },
     };
   }
 
-  const minNote = quote.isBelowMinimum
-    ? ` (como o mínimo desse cardápio é ${quote.minGuests} pessoas, cobramos ${quote.billableGuests} × ${formatBRLServer(quote.pricePerPerson)})`
-    : '';
+  const minNote =
+    finalGuests < finalMenu.min_guests
+      ? ` (o mínimo deste cardápio é ${finalMenu.min_guests} pessoas)`
+      : '';
 
   return {
-    reply: `Para ${quote.requestedGuests} convidados no cardápio ${quote.menuName} (${quote.durationHours}h de serviço) em ${quote.locationName}, o total estimado fica em ${formatBRLServer(quote.total)}${minNote}. Louça, toalha, reposição e desmontagem já estão inclusas!`,
+    reply: `Perfeito! O cardápio ${finalMenu.name} tem ${finalMenu.duration_hours}h de serviço${minNote} e atende ${finalGuests} convidados em ${finalLoc.name}, sempre com louça, toalha, reposição e desmontagem inclusas. Clique abaixo para enviar seu interesse direto no nosso WhatsApp e receber os valores!`,
     suggestion: {
-      menuId: quote.menuId,
-      guests: quote.requestedGuests,
-      locationId: quote.locationId,
+      menuId: finalMenu.id,
+      guests: finalGuests,
+      locationId: finalLoc.id,
     },
   };
 }
@@ -272,16 +273,19 @@ export default {
     try {
       if (pathname === '/api/bootstrap' && request.method === 'GET') {
         const [menusRes, locationsRes, blockedRes] = await Promise.all([
-          env.DB.prepare('SELECT * FROM menus ORDER BY sort_order ASC').all<DbMenuRow>(),
+          env.DB.prepare(
+            "SELECT * FROM menus WHERE id != 'coquetel' ORDER BY sort_order ASC"
+          ).all<DbMenuRow>(),
           env.DB.prepare('SELECT * FROM locations ORDER BY sort_order ASC').all<DbLocationRow>(),
-          env.DB.prepare('SELECT event_date, reason FROM blocked_dates ORDER BY event_date ASC').all<DbBlockedDateRow>(),
+          env.DB.prepare(
+            'SELECT event_date, reason FROM blocked_dates ORDER BY event_date ASC'
+          ).all<DbBlockedDateRow>(),
         ]);
 
         const menus = menusRes.results.map((row) => ({
           id: row.id,
           name: row.name,
           tag: row.tag,
-          pricePerPerson: row.price_per_person,
           minGuests: row.min_guests,
           durationHours: row.duration_hours,
           summaryLines: JSON.parse(row.summary_json) as string[],
@@ -319,39 +323,6 @@ export default {
         });
       }
 
-      if (pathname === '/api/calculate' && request.method === 'POST') {
-        const body = (await request.json()) as {
-          menuId?: string;
-          guests?: number;
-          locationId?: string;
-          date?: string;
-        };
-
-        const menu = await env.DB.prepare('SELECT * FROM menus WHERE id = ?')
-          .bind(body.menuId ?? 'massas')
-          .first<DbMenuRow>();
-        const location = await env.DB.prepare('SELECT * FROM locations WHERE id = ?')
-          .bind(body.locationId ?? 'sao-luis')
-          .first<DbLocationRow>();
-
-        if (!menu || !location) {
-          return jsonResponse({ error: 'Cardápio ou localidade não encontrados.' }, 404);
-        }
-
-        const quote = computeQuote(menu, location, Number(body.guests ?? menu.min_guests));
-        let dateAvailable = true;
-        if (body.date && /^\d{4}-\d{2}-\d{2}$/.test(body.date)) {
-          const blocked = await env.DB.prepare(
-            'SELECT event_date FROM blocked_dates WHERE event_date = ?'
-          )
-            .bind(body.date)
-            .first();
-          dateAvailable = !blocked;
-        }
-
-        return jsonResponse({ quote, dateAvailable });
-      }
-
       if (pathname === '/api/reservations' && request.method === 'POST') {
         const body = (await request.json()) as {
           menuId?: string;
@@ -382,7 +353,9 @@ export default {
         }
 
         const [menu, location] = await Promise.all([
-          env.DB.prepare('SELECT * FROM menus WHERE id = ?').bind(body.menuId).first<DbMenuRow>(),
+          env.DB.prepare("SELECT * FROM menus WHERE id = ? AND id != 'coquetel'")
+            .bind(body.menuId)
+            .first<DbMenuRow>(),
           env.DB.prepare('SELECT * FROM locations WHERE id = ?')
             .bind(body.locationId)
             .first<DbLocationRow>(),
@@ -392,7 +365,11 @@ export default {
           return jsonResponse({ error: 'Cardápio ou localidade inválidos.' }, 404);
         }
 
-        const quote = computeQuote(menu, location, Number(body.guests ?? menu.min_guests));
+        const requestedGuests = Math.max(1, Math.min(1000, Math.round(Number(body.guests ?? menu.min_guests))));
+        const billableGuests = Math.max(requestedGuests, menu.min_guests);
+        const menuSubtotal = billableGuests * menu.price_per_person;
+        const total = menuSubtotal + location.fee;
+        const depositAmount = Math.round(total * 0.3);
         const protocolCode = generateProtocolCode(body.date);
         const reservationId = crypto.randomUUID();
 
@@ -407,18 +384,18 @@ export default {
           .bind(
             reservationId,
             protocolCode,
-            quote.menuId,
-            quote.menuName,
-            quote.requestedGuests,
-            quote.billableGuests,
+            menu.id,
+            menu.name,
+            requestedGuests,
+            billableGuests,
             body.date,
-            quote.locationId,
-            quote.locationName,
+            location.id,
+            location.name,
             body.eventType ?? null,
-            quote.menuSubtotal,
-            quote.displacementFee,
-            quote.total,
-            quote.depositAmount,
+            menuSubtotal,
+            location.fee,
+            total,
+            depositAmount,
             body.customerName.trim(),
             body.customerPhone.trim(),
             body.customerEmail?.trim() || null,
@@ -431,25 +408,29 @@ export default {
           `INSERT OR IGNORE INTO blocked_dates (event_date, reason, reservation_code)
            VALUES (?, ?, ?)`
         )
-          .bind(body.date, 'Pré-reserva aguardando sinal (48h)', protocolCode)
+          .bind(body.date, 'Pré-reserva aguardando confirmação', protocolCode)
           .run();
 
         logEvent('info', 'reservation_created', {
           protocolCode,
-          menuId: quote.menuId,
-          guests: quote.requestedGuests,
-          total: quote.total,
+          menuId: menu.id,
+          guests: requestedGuests,
           eventDate: body.date,
         });
 
-        const whatsappText = `Olá! Pedido ${protocolCode} registrado no site: ${quote.menuName} para ${quote.requestedGuests} convidados em ${quote.locationName} (${body.date}), total estimado ${formatBRLServer(quote.total)}.`;
-        const whatsappUrl = `https://wa.me/${WHATSAPP_DIGITS}?text=${encodeURIComponent(whatsappText)}`;
+        const whatsappUrl = buildWhatsAppOrderUrl(
+          menu,
+          location,
+          requestedGuests,
+          body.date,
+          body.eventType,
+          protocolCode
+        );
 
         return jsonResponse(
           {
             protocolCode,
             reservationId,
-            quote,
             whatsappUrl,
           },
           201
@@ -470,9 +451,13 @@ export default {
         }
 
         const [menusRes, locationsRes, blockedRes] = await Promise.all([
-          env.DB.prepare('SELECT * FROM menus ORDER BY sort_order ASC').all<DbMenuRow>(),
+          env.DB.prepare(
+            "SELECT * FROM menus WHERE id != 'coquetel' ORDER BY sort_order ASC"
+          ).all<DbMenuRow>(),
           env.DB.prepare('SELECT * FROM locations ORDER BY sort_order ASC').all<DbLocationRow>(),
-          env.DB.prepare('SELECT event_date, reason FROM blocked_dates ORDER BY event_date ASC').all<DbBlockedDateRow>(),
+          env.DB.prepare(
+            'SELECT event_date, reason FROM blocked_dates ORDER BY event_date ASC'
+          ).all<DbBlockedDateRow>(),
         ]);
 
         const menus = menusRes.results;
@@ -482,12 +467,12 @@ export default {
         const catalogPrompt = menus
           .map(
             (m) =>
-              `- id="${m.id}" | ${m.name} (${m.tag}): R$ ${m.price_per_person}/pessoa, mínimo ${m.min_guests} pessoas (mínimo R$ ${m.price_per_person * m.min_guests}), duração ${m.duration_hours}h.`
+              `- id="${m.id}" | ${m.name} (${m.tag}): mínimo ${m.min_guests} pessoas, duração ${m.duration_hours}h.`
           )
           .join('\n');
 
         const locationsPrompt = locations
-          .map((l) => `- id="${l.id}" | ${l.name}: deslocamento R$ ${l.fee}`)
+          .map((l) => `- id="${l.id}" | ${l.name} (${l.fee === 0 ? 'deslocamento incluso' : 'deslocamento a combinar'})`)
           .join('\n');
 
         const blockedPrompt = blockedDates.map((b) => b.event_date).join(', ');
@@ -495,21 +480,20 @@ export default {
         const systemPrompt = `Você é a assistente inteligente do Encanto Buffet (São Luís - MA).
 Responda em português brasileiro claro, direto e acolhedor.
 REGRAS OFICIAIS DO BUFFET:
-1. Cardápios disponíveis:
+1. Os 5 cardápios disponíveis são APENAS:
 ${catalogPrompt}
-2. Localidades e deslocamento:
+2. Localidades atendidas:
 ${locationsPrompt}
-3. Se o cliente informar menos convidados que o mínimo do cardápio, o cálculo cobra o mínimo do pacote.
+3. NUNCA informe preços ou valores em reais (R$). Os valores são passados diretamente pelo WhatsApp ao clicar no botão de interesse.
 4. Louça, toalha, descartáveis, reposição e desmontagem são SEMPRE inclusos.
 5. O único arroz servido (Feijoada, Churrasco, Jantar) é arroz branco.
-6. NÃO inclui bebida alcoólica. Fora o Coffee break (que já tem bebidas e doces próprios), bebida e sobremesa são "a combinar".
-7. Sinal de 30% garante a data; restante até 7 dias antes. Orçamento válido por 30 dias.
-8. Datas ocupadas no momento: ${blockedPrompt || 'nenhuma'}.
-9. Estado atual do simulador do cliente: ${JSON.stringify(body.currentState ?? {})}.
+6. NÃO inclui bebida alcoólica. Fora o Coffee break (que já tem bebidas e doces próprios), bebidas e sobremesas são "a combinar".
+7. Datas ocupadas no momento: ${blockedPrompt || 'nenhuma'}.
+8. Estado atual do pedido do cliente: ${JSON.stringify(body.currentState ?? {})}.
 
 FORMATO OBRIGATÓRIO DE RESPOSTA:
 Responda APENAS com um JSON válido (sem markdown extra), neste formato:
-{"reply":"sua resposta curta e útil com o cálculo exato em R$","suggestion":{"menuId":"coffee-break|coquetel|massas|feijoada|churrasco|jantar","guests":60,"locationId":"sao-luis|ribamar|paco-do-lumiar|bacabeira|rosario|santa-rita|itapecuru-mirim","date":"YYYY-MM-DD","eventType":"Aniversário|Corporativo|Casamento|Outro"}}
+{"reply":"sua resposta curta orientando a melhor opção (sem citar valores em R$) e convidando a clicar no botão do WhatsApp","suggestion":{"menuId":"coffee-break|massas|feijoada|churrasco|jantar","guests":60,"locationId":"sao-luis|ribamar|paco-do-lumiar|bacabeira|rosario|santa-rita|itapecuru-mirim","date":"YYYY-MM-DD","eventType":"Aniversário|Corporativo|Casamento|Outro"}}
 Omitir campos de "suggestion" que não fizerem sentido alterar.`;
 
         const recentHistory = (body.history ?? []).slice(-4).map((h) => ({
@@ -524,16 +508,16 @@ Omitir campos de "suggestion" que não fizerem sentido alterar.`;
         ];
 
         let parsedResult: { reply: string; suggestion?: AiSuggestion } | null = null;
-        let modelUsed = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+        let modelUsed = '@cf/meta/llama-3.1-8b-instruct';
 
         for (const candidateModel of [
-          '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
           '@cf/meta/llama-3.1-8b-instruct',
+          '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
         ]) {
           try {
             const aiOut = await env.AI.run(candidateModel, {
               messages,
-              max_tokens: 450,
+              max_tokens: 380,
               temperature: 0.25,
             });
             let parsed: { reply: string; suggestion?: AiSuggestion } | null = null;
@@ -558,7 +542,7 @@ Omitir campos de "suggestion" que não fizerem sentido alterar.`;
                     : aiOut?.choices?.[0]?.message?.content ?? '';
               parsed = parseJsonFromAi(rawText);
             }
-            if (parsed) {
+            if (parsed && !/R\$\s*\d/.test(parsed.reply)) {
               parsedResult = parsed;
               modelUsed = candidateModel;
               break;
@@ -591,20 +575,39 @@ Omitir campos de "suggestion" que não fizerem sentido alterar.`;
           parsedResult.suggestion?.guests ?? body.currentState?.guests ?? menuRow.min_guests
         );
 
+        const sanitizedGuests = Math.max(1, Math.min(1000, Math.round(mergedGuests)));
+        const sanitizedDate =
+          parsedResult.suggestion?.date && /^\d{4}-\d{2}-\d{2}$/.test(parsedResult.suggestion.date)
+            ? parsedResult.suggestion.date
+            : body.currentState?.date;
+
         const sanitizedSuggestion: AiSuggestion = {
           menuId: menuRow.id,
           locationId: locationRow.id,
-          guests: Math.max(1, Math.min(1000, Math.round(mergedGuests))),
-          ...(parsedResult.suggestion?.date &&
-          /^\d{4}-\d{2}-\d{2}$/.test(parsedResult.suggestion.date)
-            ? { date: parsedResult.suggestion.date }
-            : {}),
+          guests: sanitizedGuests,
+          ...(sanitizedDate ? { date: sanitizedDate } : {}),
           ...(parsedResult.suggestion?.eventType
             ? { eventType: parsedResult.suggestion.eventType }
             : {}),
         };
 
-        const computedQuote = computeQuote(menuRow, locationRow, sanitizedSuggestion.guests ?? 50);
+        const recommendation = {
+          menuId: menuRow.id,
+          menuName: menuRow.name,
+          minGuests: menuRow.min_guests,
+          durationHours: menuRow.duration_hours,
+          locationId: locationRow.id,
+          locationName: locationRow.name,
+          requestedGuests: sanitizedGuests,
+        };
+
+        const whatsappUrl = buildWhatsAppOrderUrl(
+          menuRow,
+          locationRow,
+          sanitizedGuests,
+          sanitizedDate,
+          sanitizedSuggestion.eventType
+        );
 
         ctx.waitUntil(
           env.DB.prepare(
@@ -628,14 +631,15 @@ Omitir campos de "suggestion" que não fizerem sentido alterar.`;
 
         logEvent('info', 'ai_assistant_replied', {
           model: modelUsed,
-          menuId: computedQuote.menuId,
-          total: computedQuote.total,
+          menuId: menuRow.id,
+          guests: sanitizedGuests,
         });
 
         return jsonResponse({
           reply: parsedResult.reply,
           suggestion: sanitizedSuggestion,
-          computedQuote,
+          recommendation,
+          whatsappUrl,
           model: modelUsed,
         });
       }

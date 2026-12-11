@@ -1,6 +1,5 @@
 export type MenuId =
   | 'coffee-break'
-  | 'coquetel'
   | 'massas'
   | 'feijoada'
   | 'churrasco'
@@ -20,7 +19,6 @@ export interface MenuPackage {
   durationHours: number;
   summaryLines: string[];
   mobileSummaryLines: string[];
-  pricePerPerson: number;
   minGuests: number;
   sections: MenuCategory[];
 }
@@ -46,19 +44,6 @@ export interface SimulationState {
   eventType: EventType | null;
 }
 
-export interface QuoteBreakdown {
-  menu: MenuPackage;
-  location: LocationOption;
-  requestedGuests: number;
-  billableGuests: number;
-  isBelowMinimum: boolean;
-  menuSubtotal: number;
-  displacementFee: number;
-  total: number;
-  perGuest: number;
-  depositAmount: number;
-}
-
 export const BRAND_CONFIG = {
   name: 'encanto',
   subtitle: 'BUFFET',
@@ -67,9 +52,6 @@ export const BRAND_CONFIG = {
   instagramUrl: 'https://instagram.com/encantobuffetslz',
   whatsappDisplay: '(98) 92008-7781',
   whatsappDigits: '5598920087781',
-  cnpj: '00.000.000/0001-00',
-  depositPercent: 30,
-  balanceDaysBefore: 7,
   quoteValidityDays: 30,
   holdHoursWithoutDeposit: 48,
   heroImageUrl: '',
@@ -90,7 +72,6 @@ export const MENUS: MenuPackage[] = [
       'Café, chocolate quente e 2 sucos naturais',
       'Salgados finos · bolos, brownie e frutas',
     ],
-    pricePerPerson: 48,
     minGuests: 30,
     sections: [
       {
@@ -127,38 +108,6 @@ export const MENUS: MenuPackage[] = [
     ],
   },
   {
-    id: 'coquetel',
-    tag: 'PARA RECEBER EM PÉ',
-    name: 'Coquetel',
-    durationHours: 3,
-    summaryLines: [
-      '4 tipos de salgados quentes',
-      '3 tipos de canapés ou folhados',
-      'Tábua de frios e patês · bebida e sobremesa a combinar',
-    ],
-    mobileSummaryLines: ['4 salgados quentes · 3 canapés ou folhados', 'Tábua de frios e patês'],
-    pricePerPerson: 50,
-    minGuests: 40,
-    sections: [
-      {
-        title: 'SALGADOS',
-        items: [
-          '4 tipos de salgados quentes',
-          '3 tipos de canapés ou folhados',
-          'Tábua de frios e patês',
-        ],
-      },
-      {
-        title: 'SOBREMESA',
-        items: ['A combinar'],
-      },
-      {
-        title: 'BEBIDAS',
-        items: ['A combinar'],
-      },
-    ],
-  },
-  {
     id: 'massas',
     tag: 'ALMOÇO OU JANTAR',
     name: 'Massas',
@@ -169,7 +118,6 @@ export const MENUS: MenuPackage[] = [
       'Salada e pão · sobremesa e bebida a combinar',
     ],
     mobileSummaryLines: ['Penne, espaguete e uma massa recheada', '4 molhos · salada · pão'],
-    pricePerPerson: 55,
     minGuests: 40,
     sections: [
       {
@@ -205,7 +153,6 @@ export const MENUS: MenuPackage[] = [
       'Sobremesa e bebida a combinar',
     ],
     mobileSummaryLines: ['Feijoada completa e arroz branco', 'Couve, farofa, vinagrete e torresmo'],
-    pricePerPerson: 60,
     minGuests: 40,
     sections: [
       {
@@ -241,7 +188,6 @@ export const MENUS: MenuPackage[] = [
       'Sobremesa e bebida a combinar',
     ],
     mobileSummaryLines: ['Boi, frango, linguiça e suíno', 'Arroz branco, farofa e mandioca'],
-    pricePerPerson: 65,
     minGuests: 50,
     sections: [
       {
@@ -273,7 +219,6 @@ export const MENUS: MenuPackage[] = [
       'Sobremesa e bebida a combinar',
     ],
     mobileSummaryLines: ['Entrada · duas proteínas', 'Arroz branco, 1 guarnição e salada'],
-    pricePerPerson: 80,
     minGuests: 50,
     sections: [
       {
@@ -331,7 +276,7 @@ export const DEFAULT_SIMULATION: SimulationState = {
   menuId: 'massas',
   guests: 60,
   date: '2027-03-14',
-  locationId: 'rosario',
+  locationId: 'sao-luis',
   eventType: 'Corporativo',
 };
 
@@ -339,17 +284,17 @@ export const HOW_IT_WORKS_STEPS = [
   {
     numero: '01',
     titulo: 'Escolha o cardápio',
-    texto: 'Seis opções com itens, duração e preço por pessoa à vista. Nada de “valor sob consulta”.',
+    texto: 'Cinco opções com itens detalhados, duração do serviço e mínimo de convidados.',
   },
   {
     numero: '02',
-    titulo: 'Simule e veja a data',
-    texto: 'Convidados, local e data — ou peça à IA para montar o orçamento ideal para o seu evento.',
+    titulo: 'Personalize os detalhes',
+    texto: 'Informe quantidade de pessoas, cidade, data disponível e tipo de evento — ou peça ajuda à IA.',
   },
   {
     numero: '03',
-    titulo: 'Envie o pedido',
-    texto: 'Um formulário só. A data é reservada na hora e você recebe o contrato por e-mail ou WhatsApp.',
+    titulo: 'Chame direto no WhatsApp',
+    texto: 'Ao clicar, seu pedido já vai montado com o cardápio escolhido para fecharmos os valores na hora.',
   },
 ];
 
@@ -373,21 +318,21 @@ export const NEGOTIABLE_ITEMS = [
 export const NOT_INCLUDED_ITEMS = [
   'Bebida alcoólica',
   'Mesas e cadeiras para convidados',
-  'Deslocamento fora de São Luís (calculado no simulador)',
+  'Deslocamento fora de São Luís (a combinar)',
 ];
 
 export const FAQS: FaqEntry[] = [
   {
-    id: 'reserva',
-    question: 'Como faço a reserva?',
+    id: 'orcamento',
+    question: 'Como recebo o orçamento do meu evento?',
     answer:
-      'Simule, clique em “Reservar” e preencha nome, telefone e endereço. Confirmamos a data em até 24h e enviamos o contrato e o Pix do sinal.',
+      'Escolha um cardápio e clique em “Tenho interesse” ou monte seu pedido informando convidados, data e cidade. O botão abre nosso WhatsApp já com a mensagem pronta do que você escolheu.',
     defaultOpen: true,
   },
   {
     id: 'sinal',
-    question: 'A data só fica garantida com o sinal?',
-    answer: `Sim. Sem sinal, a data fica reservada por ${BRAND_CONFIG.holdHoursWithoutDeposit}h. Depois disso, ela volta para a agenda.`,
+    question: 'Como funciona a reserva da data?',
+    answer: `Após confirmar a disponibilidade e os valores pelo WhatsApp, enviamos o contrato e as condições de sinal. Sem sinal, a pré-reserva fica segurada por ${BRAND_CONFIG.holdHoursWithoutDeposit}h.`,
     defaultOpen: true,
   },
   {
@@ -401,70 +346,31 @@ export const FAQS: FaqEntry[] = [
     id: 'restricoes',
     question: 'Atendem restrições alimentares e trocas de itens?',
     answer:
-      'Sim. É possível trocar até 2 itens por outros da mesma categoria sem custo adicional e sinalizar restrições alimentares nas observações do pedido.',
+      'Sim. É possível trocar até 2 itens por outros da mesma categoria e alinhar restrições alimentares diretamente no atendimento pelo WhatsApp.',
     defaultOpen: false,
   },
   {
     id: 'antecedencia',
     question: 'Com quanta antecedência preciso pedir?',
     answer:
-      'Recomendamos no mínimo 10 dias para coffee break e coquetel, e 15 dias para almoços, jantares, feijoada e churrasco, conforme disponibilidade da agenda.',
+      'Recomendamos no mínimo 10 dias para coffee break e 15 dias para massas, feijoada, churrasco e jantar, conforme disponibilidade da agenda.',
     defaultOpen: false,
   },
   {
     id: 'cancelamento',
-    question: 'Posso cancelar ou remarcar?',
+    question: 'Posso remarcar ou cancelar?',
     answer:
-      'Sim. Remarcações com até 15 dias de antecedência mantêm o sinal integral como crédito. Cancelamentos seguem as regras descritas no contrato enviado antes do pagamento.',
+      'Sim. Remarcações com antecedência e regras de cancelamento seguem o contrato combinado antes da confirmação do evento.',
     defaultOpen: false,
   },
 ];
 
 export function getMenuById(id: MenuId, list: MenuPackage[] = MENUS): MenuPackage {
-  return list.find((item) => item.id === id) ?? list[2] ?? MENUS[2];
+  return list.find((item) => item.id === id) ?? list[0] ?? MENUS[0];
 }
 
 export function getLocationById(id: string, list: LocationOption[] = LOCATIONS): LocationOption {
   return list.find((loc) => loc.id === id) ?? list[0] ?? LOCATIONS[0];
-}
-
-export function calculateQuote(
-  state: SimulationState,
-  menusList: MenuPackage[] = MENUS,
-  locationsList: LocationOption[] = LOCATIONS
-): QuoteBreakdown {
-  const menu = getMenuById(state.menuId, menusList);
-  const location = getLocationById(state.locationId, locationsList);
-  const requestedGuests = Math.max(1, Math.round(state.guests));
-  const billableGuests = Math.max(requestedGuests, menu.minGuests);
-  const isBelowMinimum = requestedGuests < menu.minGuests;
-  const menuSubtotal = billableGuests * menu.pricePerPerson;
-  const displacementFee = location.fee;
-  const total = menuSubtotal + displacementFee;
-  const perGuest = total / requestedGuests;
-  const depositAmount = Math.round(total * (BRAND_CONFIG.depositPercent / 100));
-
-  return {
-    menu,
-    location,
-    requestedGuests,
-    billableGuests,
-    isBelowMinimum,
-    menuSubtotal,
-    displacementFee,
-    total,
-    perGuest,
-    depositAmount,
-  };
-}
-
-export function formatBRL(value: number, decimals = 0): string {
-  return new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  }).format(value);
 }
 
 export function parseLocalDate(isoDate: string): Date {
@@ -503,4 +409,25 @@ export function formatFullDate(isoDate: string): string {
   const day = String(date.getDate()).padStart(2, '0');
   const month = new Intl.DateTimeFormat('pt-BR', { month: 'long' }).format(date);
   return `${day} de ${month} de ${date.getFullYear()}`;
+}
+
+export function buildDirectWhatsAppUrl(message: string): string {
+  return `https://wa.me/${BRAND_CONFIG.whatsappDigits}?text=${encodeURIComponent(message)}`;
+}
+
+export function buildMenuWhatsAppUrl(menu: MenuPackage): string {
+  const message = `Olá! Tenho interesse no cardápio ${menu.name} (${menu.durationHours}h de serviço, mínimo ${menu.minGuests} pessoas) do Encanto Buffet. Gostaria de consultar valores e disponibilidade.`;
+  return buildDirectWhatsAppUrl(message);
+}
+
+export function buildOrderWhatsAppUrl(
+  state: SimulationState,
+  menu: MenuPackage,
+  location: LocationOption
+): string {
+  const eventPart = state.eventType ? ` · Tipo de evento: ${state.eventType}` : '';
+  const minPart =
+    state.guests < menu.minGuests ? ` (mínimo do cardápio: ${menu.minGuests} pessoas)` : '';
+  const message = `Olá! Tenho interesse no cardápio ${menu.name} (${menu.durationHours}h) do Encanto Buffet:\n• Convidados: ${state.guests}${minPart}\n• Data: ${formatFullDate(state.date)}\n• Local: ${location.name}${eventPart}\nGostaria de consultar os valores e confirmar disponibilidade!`;
+  return `https://wa.me/${BRAND_CONFIG.whatsappDigits}?text=${encodeURIComponent(message)}`;
 }

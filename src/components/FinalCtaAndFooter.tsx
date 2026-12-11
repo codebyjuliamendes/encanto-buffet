@@ -2,15 +2,17 @@ import { BRAND_CONFIG } from '../data/encanto';
 import { BrandLogo } from './BrandLogo';
 
 interface FinalCtaProps {
-  onSimulateClick: () => void;
+  onConfigureClick: () => void;
 }
 
-export function FinalCtaAndFooter({ onSimulateClick }: FinalCtaProps) {
-  const whatsappUrl = `https://wa.me/${BRAND_CONFIG.whatsappDigits}`;
+export function FinalCtaAndFooter({ onConfigureClick }: FinalCtaProps) {
+  const whatsappUrl = `https://wa.me/${BRAND_CONFIG.whatsappDigits}?text=${encodeURIComponent(
+    'Olá! Vi o site do Encanto Buffet e gostaria de consultar datas e valores para o meu evento.'
+  )}`;
 
   return (
     <>
-      <section className="final-cta-section" data-node-id="18:217">
+      <section className="final-cta-section">
         <div className="section-inner final-cta-inner">
           <div className="final-cta__ornament" aria-hidden="true">
             <span />
@@ -19,25 +21,20 @@ export function FinalCtaAndFooter({ onSimulateClick }: FinalCtaProps) {
           </div>
           <h2 className="final-cta__title">Sua data pode estar livre agora.</h2>
           <p className="final-cta__subtitle">
-            Leva 2 minutos. Você calcula na hora e só fala com a gente se quiser.
+            Leva 2 minutos para montar seu pedido e receber o retorno direto no nosso WhatsApp.
           </p>
           <div className="final-cta__actions">
-            <button type="button" className="btn btn-primary" onClick={onSimulateClick}>
-              Simular orçamento
-            </button>
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-light"
-            >
-              Falar no WhatsApp
+            <a href={whatsappUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
+              Chamar no WhatsApp
             </a>
+            <button type="button" className="btn btn-light" onClick={onConfigureClick}>
+              Montar meu pedido
+            </button>
           </div>
         </div>
       </section>
 
-      <footer className="site-footer" data-node-id="18:222">
+      <footer className="site-footer">
         <div className="section-inner footer-inner">
           <a href="#topo" aria-label="Voltar ao topo">
             <BrandLogo variant="footer" />

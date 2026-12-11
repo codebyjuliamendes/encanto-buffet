@@ -1,93 +1,89 @@
-import heroMesaImg from '../assets/hero-mesa.jpg';
-import { BRAND_CONFIG, QuoteBreakdown, formatBRL } from '../data/encanto';
+import heroRealImg from '../assets/fotos/sucos.jpg';
+import {
+  BRAND_CONFIG,
+  LocationOption,
+  MenuPackage,
+  SimulationState,
+  buildOrderWhatsAppUrl,
+} from '../data/encanto';
 
 interface HeroProps {
-  quote: QuoteBreakdown;
-  onSimulateClick: () => void;
+  menu: MenuPackage;
+  location: LocationOption;
+  state: SimulationState;
+  onConfigureClick: () => void;
   onMenusClick: () => void;
 }
 
-export function Hero({ quote, onSimulateClick, onMenusClick }: HeroProps) {
-  const heroPhoto = BRAND_CONFIG.heroImageUrl || heroMesaImg;
+export function Hero({
+  menu,
+  location,
+  state,
+  onConfigureClick,
+  onMenusClick,
+}: HeroProps) {
+  const heroPhoto = BRAND_CONFIG.heroImageUrl || heroRealImg;
+  const whatsappHref = buildOrderWhatsAppUrl(state, menu, location);
 
   return (
     <>
-      <section id="topo" className="hero-section" data-node-id="17:18">
+      <section id="topo" className="hero-section">
         <div className="section-inner hero-inner">
           <div className="hero-copy">
-            <p className="eyebrow eyebrow--light hero-eyebrow-desktop" data-node-id="17:20">
+            <p className="eyebrow eyebrow--light">
               BUFFET EM SÃO LUÍS · DO COFFEE BREAK AO JANTAR
             </p>
-            <p className="eyebrow eyebrow--light hero-eyebrow-mobile" data-node-id="20:122">
-              BUFFET EM SÃO LUÍS
+
+            <h1 className="hero-title">Seu evento à mesa, sem complicação.</h1>
+
+            <p className="hero-lead">
+              Escolha o cardápio, informe convidados e data. Em segundos o seu pedido já vai pronto
+              para o nosso WhatsApp com tudo organizado.
             </p>
 
-            <h1 className="hero-title" data-node-id="17:21">
-              Seu buffet com o preço na tela.{' '}
-              <span
-                className="hero-lead--desktop"
-                style={{
-                  display: 'inline',
-                  color: 'inherit',
-                  fontSize: 'inherit',
-                  lineHeight: 'inherit',
-                }}
-              >
-                Sem esperar resposta.
-              </span>
-            </h1>
-
-            <p className="hero-lead hero-lead--desktop" data-node-id="17:22">
-              Escolha o cardápio, informe convidados e data. O valor sai na hora e você envia o
-              pedido quando quiser — sem ligação, sem “chama no direct”.
-            </p>
-            <p className="hero-lead hero-lead--mobile" data-node-id="20:124">
-              Escolha o cardápio, informe convidados e data. O valor sai na hora.
-            </p>
-
-            <div className="hero-actions" data-node-id="17:23">
-              <button type="button" className="btn btn-primary" onClick={onSimulateClick}>
-                Simular orçamento
+            <div className="hero-actions">
+              <button type="button" className="btn btn-primary" onClick={onMenusClick}>
+                Escolher cardápio
               </button>
-              <button type="button" className="btn btn-light" onClick={onMenusClick}>
-                Ver cardápios
+              <button type="button" className="btn btn-light" onClick={onConfigureClick}>
+                Montar pedido
               </button>
             </div>
 
-            <div className="hero-guarantees hero-guarantees--desktop" data-node-id="17:28">
+            <div className="hero-guarantees">
               <span>— Louça sempre inclusa</span>
-              <span>— Data confirmada em até 24h</span>
+              <span>— Retorno rápido no WhatsApp</span>
               <span>— Orçamento válido por {BRAND_CONFIG.quoteValidityDays} dias</span>
             </div>
-            <p className="hero-guarantees--mobile" data-node-id="20:129">
-              — Louça inclusa · confirmação em até 24h
-            </p>
           </div>
 
-          <div className="hero-visual" data-node-id="17:32">
+          <div className="hero-visual">
             <div className="hero-visual__frame">
               <img
                 src={heroPhoto}
-                alt="Mesa posta do Encanto Buffet com louças e toalha de linho"
+                alt="Suqueiras de cristal com suco natural e água saborizada em evento real do Encanto Buffet"
                 className="hero-visual__img"
               />
+              <span className="hero-photo-badge">Foto real · Eventos Encanto</span>
               <div className="hero-visual__scrim" aria-hidden="true" />
             </div>
 
-            <button
-              type="button"
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noreferrer"
               className="hero-mini-summary"
-              data-node-id="17:34"
-              onClick={onSimulateClick}
-              aria-label="Ir para o simulador de orçamento"
+              aria-label="Enviar pedido selecionado no WhatsApp"
             >
-              <span className="hero-mini-summary__eyebrow">ESTIMATIVA EM TEMPO REAL</span>
-              <span className="hero-mini-summary__price">{formatBRL(quote.total)}</span>
-              <span className="hero-mini-summary__meta">
-                {quote.menu.name} · {quote.requestedGuests} convidados · {quote.location.name}
+              <span className="hero-mini-summary__eyebrow">SEU PEDIDO ATUAL</span>
+              <span className="hero-mini-summary__title">
+                {menu.name} · {menu.durationHours}h
               </span>
-              <span className="hero-mini-summary__cta">Ajustar no simulador →</span>
-            </button>
+              <span className="hero-mini-summary__meta">
+                {state.guests} convidados · {location.name}
+              </span>
+              <span className="hero-mini-summary__cta">Tenho interesse · Enviar no WhatsApp →</span>
+            </a>
           </div>
         </div>
       </section>
@@ -98,15 +94,15 @@ export function Hero({ quote, onSimulateClick, onMenusClick }: HeroProps) {
           <span className="trust-ribbon__dot" aria-hidden="true">
             ·
           </span>
-          <span>6 cardápios com preço aberto</span>
+          <span>5 cardápios sob medida</span>
           <span className="trust-ribbon__dot" aria-hidden="true">
             ·
           </span>
-          <span>Atendimento em São Luís e região</span>
+          <span>São Luís e região</span>
           <span className="trust-ribbon__dot" aria-hidden="true">
             ·
           </span>
-          <span>Cálculo instantâneo com IA</span>
+          <span>Atendimento direto no WhatsApp</span>
         </div>
       </div>
     </>

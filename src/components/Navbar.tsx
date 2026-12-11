@@ -21,113 +21,105 @@ export function Navbar({ onNavigateToSimulator }: NavbarProps) {
   };
 
   return (
-    <>
-      <header className="site-header" data-node-id="17:4">
-        <div className="section-inner nav-inner">
-          <a href="#topo" data-node-id="17:13" aria-label="Encanto Buffet">
-            <BrandLogo variant="nav" />
-          </a>
+    <header className="site-header">
+      <div className="section-inner nav-inner">
+        <a href="#topo" aria-label="Encanto Buffet">
+          <BrandLogo variant="nav" />
+        </a>
 
-          <div className="nav-right">
-            <nav className="nav-links" aria-label="Navegação principal">
-              <button
-                type="button"
-                className="nav-link"
-                onClick={() => handleNavClick('cardapios')}
-              >
-                Cardápios
-              </button>
-              <button
-                type="button"
-                className="nav-link"
-                onClick={() => handleNavClick('simulador')}
-              >
-                Simular
-              </button>
-              <button
-                type="button"
-                className="nav-link"
-                onClick={() => handleNavClick('simulador', true)}
-              >
-                Datas
-              </button>
-              <button
-                type="button"
-                className="nav-link"
-                onClick={() => handleNavClick('duvidas')}
-              >
-                Dúvidas
-              </button>
-            </nav>
-
+        <div className="nav-right">
+          <nav className="nav-links" aria-label="Navegação principal">
             <button
               type="button"
-              className="btn btn-primary"
-              onClick={() => handleNavClick('simulador')}
-            >
-              Fazer orçamento
-            </button>
-          </div>
-
-          <button
-            type="button"
-            className="hamburger-btn"
-            aria-label={drawerOpen ? 'Fechar menu' : 'Abrir menu'}
-            aria-expanded={drawerOpen}
-            onClick={() => setDrawerOpen((prev) => !prev)}
-          >
-            <span />
-            <span />
-            <span />
-          </button>
-        </div>
-
-        <div className={`mobile-drawer ${drawerOpen ? 'is-open' : ''}`}>
-          <div className="mobile-drawer__links">
-            <button
-              type="button"
-              className="mobile-drawer__link"
+              className="nav-link"
               onClick={() => handleNavClick('cardapios')}
             >
               Cardápios
             </button>
             <button
               type="button"
-              className="mobile-drawer__link"
+              className="nav-link"
               onClick={() => handleNavClick('simulador')}
             >
-              Simular
+              Montar pedido
             </button>
             <button
               type="button"
-              className="mobile-drawer__link"
+              className="nav-link"
               onClick={() => handleNavClick('simulador', true)}
             >
               Datas
             </button>
             <button
               type="button"
-              className="mobile-drawer__link"
+              className="nav-link"
               onClick={() => handleNavClick('duvidas')}
             >
               Dúvidas
             </button>
-          </div>
+          </nav>
+
           <button
             type="button"
-            className="btn btn-primary btn-full"
+            className="btn btn-primary"
             onClick={() => handleNavClick('simulador')}
           >
-            Fazer orçamento
+            Pedir orçamento
           </button>
         </div>
-      </header>
 
-      <div className="nav-divider-wrap" aria-hidden="true">
-        <div className="section-inner">
-          <div className="nav-divider" />
-        </div>
+        <button
+          type="button"
+          className="hamburger-btn"
+          aria-label={drawerOpen ? 'Fechar menu' : 'Abrir menu'}
+          aria-expanded={drawerOpen}
+          onClick={() => setDrawerOpen((prev) => !prev)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
       </div>
-    </>
+
+      <div className={`mobile-drawer ${drawerOpen ? 'is-open' : ''}`}>
+        <div className="mobile-drawer__links">
+          <button
+            type="button"
+            className="mobile-drawer__link"
+            onClick={() => handleNavClick('cardapios')}
+          >
+            Cardápios
+          </button>
+          <button
+            type="button"
+            className="mobile-drawer__link"
+            onClick={() => handleNavClick('simulador')}
+          >
+            Montar pedido
+          </button>
+          <button
+            type="button"
+            className="mobile-drawer__link"
+            onClick={() => handleNavClick('simulador', true)}
+          >
+            Datas
+          </button>
+          <button
+            type="button"
+            className="mobile-drawer__link"
+            onClick={() => handleNavClick('duvidas')}
+          >
+            Dúvidas
+          </button>
+        </div>
+        <button
+          type="button"
+          className="btn btn-primary btn-full"
+          onClick={() => handleNavClick('simulador')}
+        >
+          Pedir orçamento
+        </button>
+      </div>
+    </header>
   );
 }

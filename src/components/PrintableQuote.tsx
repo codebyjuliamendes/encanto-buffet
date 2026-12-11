@@ -1,17 +1,18 @@
 import {
   BRAND_CONFIG,
-  QuoteBreakdown,
+  LocationOption,
+  MenuPackage,
   SimulationState,
-  formatBRL,
   formatFullDate,
 } from '../data/encanto';
 
 interface PrintableQuoteProps {
   state: SimulationState;
-  quote: QuoteBreakdown;
+  menu: MenuPackage;
+  location: LocationOption;
 }
 
-export function PrintableQuote({ state, quote }: PrintableQuoteProps) {
+export function PrintableQuote({ state, menu, location }: PrintableQuoteProps) {
   return (
     <aside className="printable-quote" aria-hidden="true">
       <div className="print-header">
@@ -20,14 +21,14 @@ export function PrintableQuote({ state, quote }: PrintableQuoteProps) {
       </div>
 
       <div className="print-title-block">
-        <h2 className="print-title">{quote.menu.name}</h2>
+        <h2 className="print-title">{menu.name}</h2>
         <p className="print-tag">
-          {quote.menu.tag} · {quote.menu.durationHours} HORAS DE SERVIÇO
+          {menu.tag} · {menu.durationHours} HORAS DE SERVIÇO
         </p>
       </div>
 
       <div className="print-grid">
-        {quote.menu.sections.map((section) => (
+        {menu.sections.map((section) => (
           <div key={section.title}>
             <h3 className="print-cat-title">{section.title}</h3>
             <ul className="print-cat-items">
@@ -45,8 +46,16 @@ export function PrintableQuote({ state, quote }: PrintableQuoteProps) {
           <strong>{formatFullDate(state.date)}</strong>
         </div>
         <div className="print-summary-row">
+          <span>Convidados</span>
+          <strong>
+            {state.guests} pessoas (mínimo do cardápio: {menu.minGuests})
+          </strong>
+        </div>
+        <div className="print-summary-row">
           <span>Local</span>
-          <strong>{quote.location.name}</strong>
+          <strong>
+            {location.name} ({location.fee === 0 ? 'deslocamento incluso' : 'deslocamento a combinar'})
+          </strong>
         </div>
         {state.eventType && (
           <div className="print-summary-row">
@@ -55,33 +64,19 @@ export function PrintableQuote({ state, quote }: PrintableQuoteProps) {
           </div>
         )}
         <div className="print-summary-row">
-          <span>
-            {quote.menu.name} · {quote.billableGuests} × {formatBRL(quote.menu.pricePerPerson)}
-          </span>
-          <strong>{formatBRL(quote.menuSubtotal)}</strong>
-        </div>
-        <div className="print-summary-row">
-          <span>Deslocamento · {quote.location.name}</span>
-          <strong>
-            {quote.displacementFee === 0 ? 'incluso' : formatBRL(quote.displacementFee)}
-          </strong>
-        </div>
-        <div className="print-summary-row">
           <span>Louça, toalha, descartáveis, reposição e desmontagem</span>
           <strong>incluso</strong>
         </div>
-        <div className="print-total-row">
-          <span>TOTAL ESTIMADO ({formatBRL(quote.perGuest, 2)} / convidado)</span>
-          <span className="print-total-value">{formatBRL(quote.total)}</span>
+        <div className="print-summary-row">
+          <span>Bebidas e sobremesas</span>
+          <strong>{menu.id === 'coffee-break' ? 'inclusas no pacote' : 'a combinar'}</strong>
         </div>
       </div>
 
       <p className="print-terms">
-        Sinal de {BRAND_CONFIG.depositPercent}% ({formatBRL(quote.depositAmount)}) garante a data;
-        restante até {BRAND_CONFIG.balanceDaysBefore} dias antes do evento. Não inclui bebida
-        alcoólica. Orçamento válido por {BRAND_CONFIG.quoteValidityDays} dias.{' '}
-        {BRAND_CONFIG.cityRegion} · {BRAND_CONFIG.instagram} · WhatsApp{' '}
-        {BRAND_CONFIG.whatsappDisplay}.
+        Orçamento sob consulta pelo WhatsApp {BRAND_CONFIG.whatsappDisplay}. Não inclui bebida
+        alcoólica. Válido por {BRAND_CONFIG.quoteValidityDays} dias após envio.{' '}
+        {BRAND_CONFIG.cityRegion} · {BRAND_CONFIG.instagram}.
       </p>
     </aside>
   );

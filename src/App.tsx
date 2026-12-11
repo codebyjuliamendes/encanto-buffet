@@ -9,7 +9,7 @@ import {
   MenuId,
   MenuPackage,
   SimulationState,
-  calculateQuote,
+  getLocationById,
   getMenuById,
 } from './data/encanto';
 import { AiSuggestion, fetchBootstrapData } from './services/api';
@@ -53,9 +53,13 @@ export function App() {
   }, []);
 
   const blockedDates = useMemo(() => new Set(blockedDatesList), [blockedDatesList]);
-  const quote = useMemo(
-    () => calculateQuote(simulation, menus, locations),
-    [simulation, menus, locations]
+  const selectedMenu = useMemo(
+    () => getMenuById(simulation.menuId, menus),
+    [simulation.menuId, menus]
+  );
+  const selectedLocation = useMemo(
+    () => getLocationById(simulation.locationId, locations),
+    [simulation.locationId, locations]
   );
   const modalMenu = useMemo(
     () => (activeMenuModalId ? getMenuById(activeMenuModalId, menus) : null),
@@ -117,8 +121,10 @@ export function App() {
 
       <main>
         <Hero
-          quote={quote}
-          onSimulateClick={() => scrollToSection('simulador')}
+          menu={selectedMenu}
+          location={selectedLocation}
+          state={simulation}
+          onConfigureClick={() => scrollToSection('simulador')}
           onMenusClick={() => scrollToSection('cardapios')}
         />
 
@@ -136,9 +142,10 @@ export function App() {
         <SimulatorSection
           menus={menus}
           locations={locations}
+          selectedMenu={selectedMenu}
+          selectedLocation={selectedLocation}
           blockedDates={blockedDates}
           state={simulation}
-          quote={quote}
           calendarOpenTrigger={calendarOpenTrigger}
           onChangeMenu={(menuId) => setSimulation((prev) => ({ ...prev, menuId }))}
           onChangeGuests={(guests) => setSimulation((prev) => ({ ...prev, guests }))}
@@ -154,12 +161,13 @@ export function App() {
 
         <FaqSection />
 
-        <FinalCtaAndFooter onSimulateClick={() => scrollToSection('simulador')} />
+        <FinalCtaAndFooter onConfigureClick={() => scrollToSection('simulador')} />
       </main>
 
       <MobileStickyBar
-        quote={quote}
-        onReserve={() => setIsReservationOpen(true)}
+        menu={selectedMenu}
+        location={selectedLocation}
+        state={simulation}
         onOpenAiAssistant={() => setIsAiOpen(true)}
       />
 
@@ -173,20 +181,21 @@ export function App() {
       <MenuDetailModal
         menu={modalMenu}
         onClose={() => setActiveMenuModalId(null)}
-        onSelectAndSimulate={handleSelectMenuFromModal}
+        onSelectAndConfigure={handleSelectMenuFromModal}
       />
 
       <ReservationModal
         isOpen={isReservationOpen}
         state={simulation}
-        quote={quote}
+        menu={selectedMenu}
+        location={selectedLocation}
         blockedDates={blockedDates}
         onClose={() => setIsReservationOpen(false)}
         onPrintPdf={handlePrintPdf}
         onReservationSuccess={handleReservationSuccess}
       />
 
-      <PrintableQuote state={simulation} quote={quote} />
+      <PrintableQuote state={simulation} menu={selectedMenu} location={selectedLocation} />
     </>
   );
 }

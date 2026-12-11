@@ -1,7 +1,7 @@
 import { FormEvent, useMemo, useRef, useState } from 'react';
-import { BRAND_CONFIG, SimulationState, formatBRL } from '../data/encanto';
+import { SimulationState } from '../data/encanto';
 import {
-  AiComputedQuote,
+  AiRecommendationSummary,
   AiSuggestion,
   askAiAssistant,
 } from '../services/api';
@@ -11,7 +11,8 @@ interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   suggestion?: AiSuggestion;
-  computedQuote?: AiComputedQuote;
+  recommendation?: AiRecommendationSummary;
+  whatsappUrl?: string;
 }
 
 interface AiAssistantProps {
@@ -22,8 +23,8 @@ interface AiAssistantProps {
 }
 
 const QUICK_PROMPTS = [
-  'Qual melhor opção para 50 pessoas em São Luís?',
-  'Quanto fica feijoada para 35 pessoas em São Luís?',
+  'Qual melhor cardápio para 50 pessoas em São Luís?',
+  'Quero feijoada para 40 pessoas em São Luís',
   'Quais sábados estão livres em março de 2027?',
 ];
 
@@ -38,7 +39,7 @@ export function AiAssistant({
       id: 'welcome',
       role: 'assistant',
       content:
-        'Olá! Sou a assistente do Encanto Buffet. Me diga o tipo de evento, quantidade de pessoas, cidade e data — eu calculo tudo e preencho o simulador para você.',
+        'Olá! Sou a assistente do Encanto Buffet. Me diga o tipo de evento, quantidade de pessoas, cidade e data — eu ajudo a escolher o cardápio ideal e já preparo sua mensagem para o WhatsApp.',
     },
   ]);
   const [input, setInput] = useState('');
@@ -82,7 +83,8 @@ export function AiAssistant({
           role: 'assistant',
           content: response.reply,
           suggestion: response.suggestion,
-          computedQuote: response.computedQuote,
+          recommendation: response.recommendation,
+          whatsappUrl: response.whatsappUrl,
         },
       ]);
       window.setTimeout(() => endRef.current?.scrollIntoView({ behavior: 'smooth' }), 60);
@@ -101,21 +103,21 @@ export function AiAssistant({
       <button
         type="button"
         className="ai-fab"
-        aria-label="Abrir assistente de orçamento com IA"
+        aria-label="Abrir assistente de eventos com IA"
         aria-expanded={isOpen}
         onClick={() => onOpenChange(!isOpen)}
       >
         <span className="ai-fab__spark" aria-hidden="true">
           ✦
         </span>
-        <span>IA · Calcular evento</span>
+        <span>IA · Escolher cardápio</span>
       </button>
 
       {isOpen && (
         <aside className="ai-drawer" role="dialog" aria-label="Assistente Encanto Buffet">
           <div className="ai-drawer__head">
             <div>
-              <p className="eyebrow eyebrow--light">WORKERS AI · CÁLCULO INTELIGENTE</p>
+              <p className="eyebrow eyebrow--light">WORKERS AI · CONSULTORIA GRATUITA</p>
               <h3 className="ai-drawer__title">Assistente Encanto</h3>
             </div>
             <button
@@ -146,45 +148,42 @@ export function AiAssistant({
             {messages.map((msg) => (
               <div key={msg.id} className={`ai-msg ai-msg--${msg.role}`}>
                 <p>{msg.content}</p>
-                {msg.computedQuote && msg.suggestion && (
+                {msg.recommendation && msg.suggestion && (
                   <div className="ai-quote-card">
                     <div className="ai-quote-card__top">
-                      <span>
-                        {msg.computedQuote.menuName} · {msg.computedQuote.requestedGuests} pessoas
-                      </span>
-                      <strong>{formatBRL(msg.computedQuote.total)}</strong>
+                      <strong>{msg.recommendation.menuName}</strong>
+                      <span>{msg.recommendation.durationHours}h de serviço</span>
                     </div>
                     <p className="ai-quote-card__meta">
-                      {msg.computedQuote.locationName} · {msg.computedQuote.durationHours}h · sinal{' '}
-                      {formatBRL(msg.computedQuote.depositAmount)}
+                      {msg.recommendation.requestedGuests} convidados · {msg.recommendation.locationName} · Louça inclusa
                     </p>
+                    {msg.whatsappUrl && (
+                      <a
+                        href={msg.whatsappUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn btn-primary btn-full ai-quote-card__btn"
+                      >
+                        Tenho interesse · WhatsApp
+                      </a>
+                    )}
                     <button
                       type="button"
-                      className="btn btn-primary btn-full ai-quote-card__btn"
+                      className="btn btn-secondary btn-full ai-quote-card__btn"
                       onClick={() => {
                         onApplySuggestion(msg.suggestion!);
                         onOpenChange(false);
                       }}
                     >
-                      Aplicar no simulador
+                      Aplicar no pedido
                     </button>
-                    <a
-                      href={`https://wa.me/${BRAND_CONFIG.whatsappDigits}?text=${encodeURIComponent(
-                        `Olá! Calculei com a IA do site:\n• Cardápio: ${msg.computedQuote.menuName} (${msg.computedQuote.durationHours}h)\n• Convidados: ${msg.computedQuote.requestedGuests}\n• Local: ${msg.computedQuote.locationName}\n• Total estimado: ${formatBRL(msg.computedQuote.total)} (sinal 30%: ${formatBRL(msg.computedQuote.depositAmount)})`
-                      )}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="btn btn-secondary btn-full ai-quote-card__btn"
-                    >
-                      Chamar no WhatsApp com esse cálculo
-                    </a>
                   </div>
                 )}
               </div>
             ))}
             {loading && (
               <div className="ai-msg ai-msg--assistant ai-msg--loading">
-                Calculando opções e consultando agenda...
+                Consultando cardápios e agenda...
               </div>
             )}
             <div ref={endRef} />

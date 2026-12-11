@@ -5,9 +5,8 @@ import {
   LocationOption,
   MenuId,
   MenuPackage,
-  QuoteBreakdown,
   SimulationState,
-  formatBRL,
+  buildOrderWhatsAppUrl,
   formatDayMonth,
 } from '../data/encanto';
 import { DatePickerField } from './DatePickerField';
@@ -16,9 +15,10 @@ import { LocationPickerField } from './LocationPickerField';
 interface SimulatorSectionProps {
   menus: MenuPackage[];
   locations: LocationOption[];
+  selectedMenu: MenuPackage;
+  selectedLocation: LocationOption;
   blockedDates: Set<string>;
   state: SimulationState;
-  quote: QuoteBreakdown;
   calendarOpenTrigger: number;
   onChangeMenu: (menuId: MenuId) => void;
   onChangeGuests: (guests: number) => void;
@@ -33,9 +33,10 @@ interface SimulatorSectionProps {
 export function SimulatorSection({
   menus,
   locations,
+  selectedMenu,
+  selectedLocation,
   blockedDates,
   state,
-  quote,
   calendarOpenTrigger,
   onChangeMenu,
   onChangeGuests,
@@ -46,9 +47,8 @@ export function SimulatorSection({
   onPrintPdf,
   onOpenAiAssistant,
 }: SimulatorSectionProps) {
-  const whatsappUrl = `https://wa.me/${BRAND_CONFIG.whatsappDigits}?text=${encodeURIComponent(
-    `Olá! Simulei no site o cardápio ${quote.menu.name} (${quote.menu.durationHours}h) para ${quote.requestedGuests} convidados em ${quote.location.name} (${formatDayMonth(state.date)}), total estimado ${formatBRL(quote.total)}.`
-  )}`;
+  const whatsappUrl = buildOrderWhatsAppUrl(state, selectedMenu, selectedLocation);
+  const isCoffeeBreak = selectedMenu.id === 'coffee-break';
 
   const handleGuestInput = (raw: string) => {
     const parsed = parseInt(raw.replace(/\D/g, ''), 10);
@@ -60,28 +60,28 @@ export function SimulatorSection({
   };
 
   return (
-    <section id="simulador" className="simulator-section" data-node-id="18:80">
+    <section id="simulador" className="simulator-section">
       <div className="section-inner simulator-inner">
         <div className="simulator-header-row">
-          <div className="section-header" data-node-id="18:81">
-            <p className="eyebrow">SIMULADOR</p>
-            <h2 className="section-title">Monte e veja o total agora.</h2>
+          <div className="section-header">
+            <p className="eyebrow">MONTE SEU PEDIDO</p>
+            <h2 className="section-title">Personalize e envie no WhatsApp.</h2>
             <p className="section-subtitle">
-              Mude qualquer campo e o valor atualiza na hora. Nada é enviado até você clicar em
-              reservar.
+              Selecione o cardápio, convidados, data e cidade. Ao clicar, enviamos seu pedido pronto
+              para passarmos os valores na hora.
             </p>
           </div>
 
           <button type="button" className="ai-inline-trigger" onClick={onOpenAiAssistant}>
             <span aria-hidden="true">✦</span>
-            <span>Descreva seu evento para a IA calcular</span>
+            <span>Descreva seu evento para a IA ajudar</span>
           </button>
         </div>
 
-        <div className="simulator-columns" data-node-id="18:85">
-          <div className="simulator-form" data-node-id="18:86">
-            {/* 1. Cardápio */}
-            <div className="sim-group" data-node-id="18:101">
+        <div className="simulator-columns">
+          <div className="simulator-form">
+            {/* 01 Cardápio */}
+            <div className="sim-group">
               <span className="sim-label">
                 <span className="sim-label__num">01</span> Cardápio
               </span>
@@ -104,12 +104,12 @@ export function SimulatorSection({
               </div>
             </div>
 
-            {/* 2. Convidados */}
-            <div className="sim-group" data-node-id="18:111">
+            {/* 02 Convidados */}
+            <div className="sim-group">
               <label htmlFor="guest-count-input" className="sim-label">
                 <span className="sim-label__num">02</span> Convidados
               </label>
-              <div className="guest-counter" data-node-id="18:102">
+              <div className="guest-counter">
                 <button
                   type="button"
                   className="guest-counter__btn"
@@ -129,7 +129,7 @@ export function SimulatorSection({
                     className="guest-counter__input"
                     aria-label="Número de convidados"
                   />
-                  <span className="guest-counter__suffix">&nbsp;convidados</span>
+                  <span className="guest-counter__suffix">convidados</span>
                 </div>
                 <button
                   type="button"
@@ -141,16 +141,13 @@ export function SimulatorSection({
                 </button>
               </div>
               <p className="sim-helper">
-                Mínimo do {quote.menu.name}: {quote.menu.minGuests} pessoas ({quote.menu.durationHours}h
-                de serviço). Abaixo disso, cobramos o mínimo
-                {quote.isBelowMinimum
-                  ? ` (${quote.billableGuests} × ${formatBRL(quote.menu.pricePerPerson)}).`
-                  : '.'}
+                Mínimo do {selectedMenu.name}: {selectedMenu.minGuests} pessoas (
+                {selectedMenu.durationHours}h de serviço).
               </p>
             </div>
 
-            {/* 3. Data do evento */}
-            <div className="sim-group" data-node-id="18:121">
+            {/* 03 Data do evento */}
+            <div className="sim-group">
               <span className="sim-label">
                 <span className="sim-label__num">03</span> Data do evento
               </span>
@@ -165,8 +162,8 @@ export function SimulatorSection({
               </p>
             </div>
 
-            {/* 4. Local */}
-            <div className="sim-group" data-node-id="18:127">
+            {/* 04 Local */}
+            <div className="sim-group">
               <label htmlFor="location-select" className="sim-label">
                 <span className="sim-label__num">04</span> Local
               </label>
@@ -176,14 +173,14 @@ export function SimulatorSection({
                 onChange={onChangeLocation}
               />
               <p className="sim-helper">
-                {quote.displacementFee === 0
-                  ? 'São Luís não paga deslocamento.'
-                  : `Deslocamento: ${formatBRL(quote.displacementFee)}. São Luís não paga deslocamento.`}
+                {selectedLocation.fee === 0
+                  ? 'São Luís tem deslocamento incluso.'
+                  : 'Deslocamento fora de São Luís a combinar no atendimento.'}
               </p>
             </div>
 
-            {/* 5. Tipo de evento */}
-            <div className="sim-group" data-node-id="18:138">
+            {/* 05 Tipo de evento */}
+            <div className="sim-group">
               <span className="sim-label">
                 <span className="sim-label__num">05</span> Tipo de evento (opcional)
               </span>
@@ -205,99 +202,113 @@ export function SimulatorSection({
               </div>
             </div>
 
-            {/* Mobile breakdown card (20:207) */}
-            <div className="mobile-breakdown-card" data-node-id="20:207">
+            {/* Mobile breakdown card */}
+            <div className="mobile-breakdown-card">
               <div className="mobile-breakdown-card__row">
                 <span>
-                  {quote.menu.name} · {quote.billableGuests} × {formatBRL(quote.menu.pricePerPerson)}
+                  {selectedMenu.name} ({selectedMenu.durationHours}h)
                 </span>
-                <strong>{formatBRL(quote.menuSubtotal)}</strong>
+                <strong>{state.guests} convidados</strong>
               </div>
               <div className="mobile-breakdown-card__row">
-                <span>Deslocamento · {quote.location.name}</span>
-                <strong>
-                  {quote.displacementFee === 0 ? 'incluso' : formatBRL(quote.displacementFee)}
-                </strong>
+                <span>Local · {selectedLocation.name}</span>
+                <strong>{selectedLocation.fee === 0 ? 'incluso' : 'a combinar'}</strong>
               </div>
               <div className="mobile-breakdown-card__row">
                 <span>Louça, toalha, reposição, desmontagem</span>
                 <strong>incluso</strong>
+              </div>
+              <div className="mobile-breakdown-card__row">
+                <span>Bebidas e sobremesas</span>
+                <strong>{isCoffeeBreak ? 'inclusas' : 'a combinar'}</strong>
               </div>
               <div className="mobile-breakdown-card__actions">
                 <a
                   href={whatsappUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn btn-secondary btn-full"
-                  style={{ padding: '12px 18px', fontSize: '14px' }}
+                  className="btn btn-primary btn-full"
                 >
-                  Enviar orçamento no WhatsApp
+                  Tenho interesse · Enviar no WhatsApp
                 </a>
+                <button type="button" className="btn btn-secondary btn-full" onClick={onReserve}>
+                  Pré-reservar data ({formatDayMonth(state.date)})
+                </button>
                 <button type="button" className="mobile-pdf-link" onClick={onPrintPdf}>
-                  Baixar orçamento em PDF
+                  Baixar resumo em PDF
                 </button>
               </div>
             </div>
           </div>
 
-          {/* Desktop sticky summary card (18:139) */}
-          <aside className="summary-card" data-node-id="18:139" aria-label="Resumo do orçamento">
-            <p className="eyebrow eyebrow--light">SEU ORÇAMENTO</p>
+          {/* Desktop sticky summary card */}
+          <aside className="summary-card" aria-label="Resumo do pedido">
+            <p className="eyebrow eyebrow--light">SEU PEDIDO</p>
+            <h3 className="summary-selected-title">{selectedMenu.name}</h3>
 
             <div className="summary-line">
-              <span className="summary-line__label">
-                {quote.menu.name} ({quote.menu.durationHours}h) · {quote.billableGuests} ×{' '}
-                {formatBRL(quote.menu.pricePerPerson)}
-              </span>
-              <span className="summary-line__value">{formatBRL(quote.menuSubtotal)}</span>
+              <span className="summary-line__label">Duração do serviço</span>
+              <span className="summary-line__value">{selectedMenu.durationHours} horas</span>
             </div>
 
             <div className="summary-line">
-              <span className="summary-line__label">Deslocamento · {quote.location.name}</span>
+              <span className="summary-line__label">Convidados</span>
               <span className="summary-line__value">
-                {quote.displacementFee === 0 ? 'R$ 0' : formatBRL(quote.displacementFee)}
+                {state.guests} pessoas (mín. {selectedMenu.minGuests})
               </span>
             </div>
 
             <div className="summary-line">
-              <span className="summary-line__label">Louça, toalha, reposição, desmontagem</span>
-              <span className="summary-line__value">incluso</span>
+              <span className="summary-line__label">Data escolhida</span>
+              <span className="summary-line__value">{formatDayMonth(state.date)}</span>
             </div>
+
+            <div className="summary-line">
+              <span className="summary-line__label">Local · {selectedLocation.name}</span>
+              <span className="summary-line__value">
+                {selectedLocation.fee === 0 ? 'incluso' : 'a combinar'}
+              </span>
+            </div>
+
+            {state.eventType && (
+              <div className="summary-line">
+                <span className="summary-line__label">Tipo de evento</span>
+                <span className="summary-line__value">{state.eventType}</span>
+              </div>
+            )}
 
             <div className="summary-divider" />
 
-            <div className="summary-total-block">
-              <p className="eyebrow eyebrow--light">TOTAL ESTIMADO</p>
-              <p className="summary-total-value">{formatBRL(quote.total)}</p>
-              <p className="summary-per-guest">
-                {formatBRL(quote.perGuest, 2)} por convidado, tudo incluso
-              </p>
+            <div className="summary-line">
+              <span className="summary-line__label">Louça, toalha, reposição e desmontagem</span>
+              <span className="summary-line__value">incluso</span>
+            </div>
+
+            <div className="summary-line">
+              <span className="summary-line__label">Bebidas e sobremesas</span>
+              <span className="summary-line__value">
+                {isCoffeeBreak ? 'inclusas' : 'a combinar'}
+              </span>
             </div>
 
             <div className="summary-divider" />
 
             <p className="summary-terms">
-              Sinal de {BRAND_CONFIG.depositPercent}% ({formatBRL(quote.depositAmount)}) garante a
-              data. Restante até {BRAND_CONFIG.balanceDaysBefore} dias antes do evento. Pix ou
-              cartão.
+              Orçamento sob consulta direto pelo WhatsApp, com retorno rápido e validade de{' '}
+              {BRAND_CONFIG.quoteValidityDays} dias.
             </p>
 
-            <button type="button" className="btn btn-primary btn-full" onClick={onReserve}>
-              Reservar {formatDayMonth(state.date)}
-            </button>
-
-            <button type="button" className="btn btn-light btn-full" onClick={onPrintPdf}>
-              Baixar orçamento em PDF
-            </button>
-
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-whatsapp btn-full"
-            >
-              Enviar orçamento no WhatsApp
+            <a href={whatsappUrl} target="_blank" rel="noreferrer" className="btn btn-primary btn-full">
+              Tenho interesse · Enviar no WhatsApp
             </a>
+
+            <button type="button" className="btn btn-light btn-full" onClick={onReserve}>
+              Pré-reservar {formatDayMonth(state.date)}
+            </button>
+
+            <button type="button" className="btn btn-whatsapp btn-full" onClick={onPrintPdf}>
+              Baixar resumo em PDF
+            </button>
 
             <p className="summary-whatsapp">WhatsApp {BRAND_CONFIG.whatsappDisplay}</p>
           </aside>

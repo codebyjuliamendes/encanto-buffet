@@ -1,4 +1,4 @@
-import { MenuId, MenuPackage, formatBRL } from '../data/encanto';
+import { MenuId, MenuPackage, buildMenuWhatsAppUrl } from '../data/encanto';
 
 interface MenusSectionProps {
   menus: MenuPackage[];
@@ -14,21 +14,21 @@ export function MenusSection({
   onOpenMenuDetails,
 }: MenusSectionProps) {
   return (
-    <section id="cardapios" className="menus-section" data-node-id="17:55">
+    <section id="cardapios" className="menus-section">
       <div className="section-inner menus-inner">
-        <div className="section-header" data-node-id="17:56">
+        <div className="section-header">
           <p className="eyebrow">CARDÁPIOS</p>
-          <h2 className="section-title">Preço aberto, por pessoa.</h2>
+          <h2 className="section-title">Escolha o estilo do seu evento.</h2>
           <p className="section-subtitle">
-            Louça sempre inclusa, com toalha, descartáveis, reposição e desmontagem. Deslocamento
-            fora de São Luís calculado no simulador.
+            Louça sempre inclusa, com toalha, descartáveis, reposição e desmontagem. Clique no
+            cardápio desejado para enviar sua consulta direto no WhatsApp.
           </p>
         </div>
 
-        <div className="menus-grid" data-node-id="17:60">
+        <div className="menus-grid">
           {menus.map((menu) => {
-            const minTotal = menu.pricePerPerson * menu.minGuests;
             const isSelected = menu.id === selectedMenuId;
+            const whatsappHref = buildMenuWhatsAppUrl(menu);
 
             return (
               <article
@@ -52,47 +52,44 @@ export function MenusSection({
                   {menu.name}
                 </button>
 
-                <div className="package-card__lines package-card__lines--desktop">
+                <div className="package-card__lines">
                   {menu.summaryLines.map((line) => (
                     <p key={line}>{line}</p>
                   ))}
                 </div>
 
-                <div className="package-card__lines package-card__lines--mobile">
-                  {menu.mobileSummaryLines.map((line) => (
-                    <p key={line}>{line}</p>
-                  ))}
-                </div>
+                <div className="package-card__footer">
+                  <div className="package-card__divider" />
 
-                <div className="package-card__divider" />
+                  <p className="package-card__min">
+                    Mínimo de {menu.minGuests} pessoas · {menu.durationHours} horas de serviço
+                  </p>
 
-                <div className="package-card__price-row">
-                  <span className="package-card__price">{formatBRL(menu.pricePerPerson)}</span>
-                  <span className="package-card__per-person">por pessoa</span>
-                </div>
-
-                <p className="package-card__min package-card__min--desktop">
-                  Mínimo {menu.minGuests} pessoas · a partir de {formatBRL(minTotal)}
-                </p>
-                <p className="package-card__min package-card__min--mobile">
-                  Mínimo {menu.minGuests} pessoas · {menu.durationHours}h
-                </p>
-
-                <div className="package-card__actions">
-                  <button
-                    type="button"
-                    className={`btn btn-full ${isSelected ? 'btn-primary' : 'btn-secondary'}`}
-                    onClick={() => onSelectMenu(menu.id)}
-                  >
-                    {isSelected ? 'Simular este cardápio' : 'Escolher e simular'}
-                  </button>
-                  <button
-                    type="button"
-                    className="package-card__detail-link"
-                    onClick={() => onOpenMenuDetails(menu.id)}
-                  >
-                    Ver cardápio completo
-                  </button>
+                  <div className="package-card__actions">
+                    <a
+                      href={whatsappHref}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn btn-primary btn-full"
+                      onClick={() => onSelectMenu(menu.id)}
+                    >
+                      Tenho interesse · WhatsApp
+                    </a>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-full"
+                      onClick={() => onSelectMenu(menu.id)}
+                    >
+                      Personalizar no pedido
+                    </button>
+                    <button
+                      type="button"
+                      className="package-card__detail-link"
+                      onClick={() => onOpenMenuDetails(menu.id)}
+                    >
+                      Ver cardápio completo
+                    </button>
+                  </div>
                 </div>
               </article>
             );

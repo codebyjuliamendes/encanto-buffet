@@ -1,21 +1,32 @@
-import { QuoteBreakdown, formatBRL } from '../data/encanto';
+import {
+  LocationOption,
+  MenuPackage,
+  SimulationState,
+  buildOrderWhatsAppUrl,
+} from '../data/encanto';
 
 interface MobileStickyBarProps {
-  quote: QuoteBreakdown;
-  onReserve: () => void;
+  menu: MenuPackage;
+  location: LocationOption;
+  state: SimulationState;
   onOpenAiAssistant: () => void;
 }
 
 export function MobileStickyBar({
-  quote,
-  onReserve,
+  menu,
+  location,
+  state,
   onOpenAiAssistant,
 }: MobileStickyBarProps) {
+  const whatsappUrl = buildOrderWhatsAppUrl(state, menu, location);
+
   return (
-    <div className="mobile-sticky-bar" data-node-id="20:214" aria-label="Resumo rápido">
+    <div className="mobile-sticky-bar" aria-label="Atalho do pedido">
       <div className="mobile-sticky-bar__info">
-        <p className="mobile-sticky-bar__eyebrow">TOTAL ESTIMADO</p>
-        <p className="mobile-sticky-bar__total">{formatBRL(quote.total)}</p>
+        <p className="mobile-sticky-bar__eyebrow">SEU PEDIDO</p>
+        <p className="mobile-sticky-bar__summary">
+          {menu.name} · {state.guests} pax
+        </p>
       </div>
 
       <div className="mobile-sticky-bar__actions">
@@ -27,13 +38,14 @@ export function MobileStickyBar({
         >
           <span aria-hidden="true">✦</span> IA
         </button>
-        <button
-          type="button"
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noreferrer"
           className="btn btn-primary mobile-sticky-reserve-btn"
-          onClick={onReserve}
         >
-          Reservar
-        </button>
+          WhatsApp
+        </a>
       </div>
     </div>
   );
