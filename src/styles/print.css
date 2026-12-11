@@ -1,0 +1,133 @@
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #1e2119 !important;
+    padding: 0 !important;
+  }
+
+  .site-header,
+  .nav-divider-wrap,
+  main,
+  .site-footer,
+  .mobile-sticky-bar,
+  .modal-backdrop,
+  .ai-fab,
+  .ai-drawer {
+    display: none !important;
+  }
+
+  .printable-quote {
+    display: block !important;
+    width: 100%;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 24px 32px;
+    font-family: 'Instrument Sans', sans-serif;
+    color: #1e2119;
+  }
+
+  .print-header {
+    background-color: #2f3426 !important;
+    color: #f3eee4 !important;
+    padding: 28px 32px;
+    text-align: center;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-header__word {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 48px;
+    line-height: 0.9;
+  }
+
+  .print-header__sub {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 4.5px;
+    color: #c2aa7c !important;
+    margin-top: 4px;
+  }
+
+  .print-title-block {
+    text-align: center;
+    padding: 24px 0 18px;
+    border-bottom: 1px solid rgba(125, 101, 57, 0.3);
+  }
+
+  .print-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 40px;
+    color: #2f3426;
+    line-height: 1.05;
+  }
+
+  .print-tag {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: #7d6539;
+    margin-top: 4px;
+  }
+
+  .print-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px 28px;
+    padding: 22px 0;
+  }
+
+  .print-cat-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.8px;
+    color: #7d6539;
+    margin-bottom: 6px;
+  }
+
+  .print-cat-items {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .print-summary {
+    border-top: 1px solid rgba(125, 101, 57, 0.4);
+    padding-top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .print-summary-row {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .print-total-row {
+    margin-top: 8px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(125, 101, 57, 0.3);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .print-total-value {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 600;
+    font-size: 36px;
+    color: #2f3426;
+  }
+
+  .print-terms {
+    margin-top: 16px;
+    font-size: 12px;
+    line-height: 1.55;
+    color: rgba(30, 33, 25, 0.8);
+  }
+}

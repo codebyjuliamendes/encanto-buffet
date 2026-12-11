@@ -1,0 +1,33 @@
+:root {
+  /* Core palette from Figma Kit Encanto (02 Cores e tipografia) */
+  --oliva: #2f3426;
+  --oliva-hover: #25291e;
+  --oliva-soft: rgba(47, 52, 38, 0.08);
+  --marfim: #f3eee4;
+  --marfim-75: rgba(243, 238, 228, 0.75);
+  --marfim-50: rgba(243, 238, 228, 0.5);
+  --marfim-06: rgba(243, 238, 228, 0.06);
+  --superficie: #fffefc;
+  --champanhe: #c2aa7c;
+  --champanhe-hover: #ccb68c;
+  --champanhe-40: rgba(194, 170, 124, 0.4);
+  --champanhe-35: rgba(194, 170, 124, 0.35);
+  --bronze: #7d6539;
+  --bronze-40: rgba(125, 101, 57, 0.4);
+  --bronze-30: rgba(125, 101, 57, 0.3);
+  --tinta: #1e2119;
+  --tinta-75: rgba(30, 33, 25, 0.75);
+  --alerta: #9c4a35;
+  --alerta-bg: rgba(156, 74, 53, 0.1);
+
+  /* Typography */
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Radii & Spacing */
+  --radius-xs: 2px;
+  --radius-pill: 999px;
+  --container-max: 1440px;
+  --gutter-desktop: 96px;
+  --gutter-mobile: 20px;
+}
