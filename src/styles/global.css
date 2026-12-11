@@ -1097,12 +1097,15 @@ a {
   display: flex;
   flex-direction: column;
   gap: 28px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .sim-group {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
 }
 
 .sim-label {
@@ -2365,6 +2368,42 @@ a {
 
   .simulator-form {
     padding: 22px 18px;
+  }
+
+  .btn {
+    white-space: normal;
+    text-align: center;
+    padding: 14px 18px;
+  }
+
+  .mobile-sticky-reserve-btn {
+    white-space: nowrap;
+    padding: 12px 16px;
+  }
+
+  .ai-inline-trigger {
+    white-space: normal;
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .status-pill {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .mobile-breakdown-card {
+    padding: 14px;
+  }
+
+  .mobile-breakdown-card__row {
+    flex-wrap: wrap;
+  }
+
+  .calendar-popover {
+    width: 100%;
+    max-width: 320px;
   }
 
   .guest-counter {
